@@ -14,7 +14,11 @@
  *
  * Uruchomienie:  node bot/crawl.mjs [--dry] [--only=dinozaury,flagi] [--no-web] [--no-openverse] [--web-only]
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, unlink, mkdtemp, rm, access } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import os from 'node:os';
+import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -24,6 +28,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_ARG = process.argv.find((a) => a.startsWith('--out='));
 const CATALOG = OUT_ARG ? path.resolve(OUT_ARG.slice(6)) : path.join(ROOT, 'app', 'catalog.json');
 const CACHE = path.join(ROOT, 'bot', 'cache.json');
+const PREVIEWS = path.join(ROOT, 'app', 'previews');   // podglądy pierwszych stron PDF
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const CATALOG_VERSION = 2;           // zmiana wersji = stary katalog nie jest używany ponownie
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 const OPENVERSE_API = 'https://api.openverse.org/v1/images/';
@@ -93,6 +99,7 @@ const stats = { checked: 0, cached: 0, ok: 0, rejected: 0, failed: 0 };
 
 /** true = czarno-biała kolorowanka, false = odrzucona, null = nie udało się pobrać */
 async function checkLineArt(item) {
+  if (item.renderPdf) return checkPdf(item);
   const key = item.checkUrl || item.thumb;
   if (key in cache) { stats.cached++; return cache[key]; }
   try {
@@ -110,6 +117,53 @@ async function checkLineArt(item) {
   } catch {
     stats.failed++;
     return null;
+  }
+}
+
+const run = promisify(execFile);
+const exists = (f) => access(f).then(() => true, () => false);
+
+/** PDF bez obrazka: rysuje pierwszą stronę, sprawdza filtrem i zapisuje podgląd do app/previews. */
+async function checkPdf(item) {
+  const key = `pdf:${item.pdf}`;
+  const rel = `previews/${item.id}.webp`;
+  const file = path.join(ROOT, 'app', rel);
+  if (key in cache && (cache[key] === false || await exists(file))) {
+    stats.cached++;
+    if (cache[key]) item.thumb = item.full = rel;
+    return cache[key];
+  }
+  let tmp;
+  try {
+    const res = await politeFetch(item.pdf, { headers: item.referer ? { Referer: item.referer } : {} });
+    if (!res.ok) { stats.failed++; return null; }
+    const len = Number(res.headers.get('content-length')) || 0;
+    if (len > MAX_PDF_BYTES) { cache[key] = false; return false; }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > MAX_PDF_BYTES || buf.subarray(0, 5).toString() !== '%PDF-') { cache[key] = false; stats.failed++; return false; }
+    tmp = await mkdtemp(path.join(os.tmpdir(), 'kpdf-'));
+    await writeFile(path.join(tmp, 'a.pdf'), buf);
+    await run('pdftoppm', ['-f', '1', '-l', '1', '-r', '80', '-png', '-singlefile', path.join(tmp, 'a.pdf'), path.join(tmp, 'p')], { timeout: 60000 });
+    const png = await readFile(path.join(tmp, 'p.png'));
+    const ok = isLineArt(await measure(png));
+    cache[key] = ok;
+    cacheDirty++;
+    stats.checked++;
+    if (ok) {
+      stats.ok++;
+      if (!DRY) {
+        await mkdir(PREVIEWS, { recursive: true });
+        await sharp(png).flatten({ background: '#fff' }).resize({ width: 600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(file);
+      }
+      item.thumb = item.full = rel;
+    } else stats.rejected++;
+    return ok;
+  } catch (e) {
+    stats.failed++;
+    if (/ENOENT/.test(e.message) && /pdftoppm/.test(e.message)) log('   ⚠️ brak programu pdftoppm (poppler-utils) – pomijam PDF-y bez obrazka');
+    return null;
+  } finally {
+    if (tmp) await rm(tmp, { recursive: true, force: true });
   }
 }
 
@@ -323,6 +377,14 @@ function decodeEntities(s = '') {
     .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
 }
 
+const stripTags = (h = '') => decodeEntities(h.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+const fileTitle = (u) => decodeURIComponent(u.split('/').pop().split('?')[0]).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').replace(/\b\d{3,}\b/g, '').trim();
+function niceTitle(t) {
+  const s = t.replace(/kolorowank[aiy]?( do druku)?|colou?ring (page|sheet)s?|printable|free|do druku|dla dzieci|for kids|pobierz|download|pdf|darmow[aey]/gi, '')
+    .replace(/\s+/g, ' ').replace(/^[\s\-–:]+|[\s\-–:]+$/g, '').slice(0, 50);
+  return s ? s[0].toUpperCase() + s.slice(1) : 'Kolorowanka';
+}
+
 /** Przypisuje obrazek do kategorii po słowach kluczowych. */
 function classify(text, cats) {
   const t = ` ${norm(text)} `;
@@ -345,6 +407,8 @@ async function fromWebsite(site, cats, cfg) {
   const queue = [...site.start];
   const seenPages = new Set();
   const seenImgs = new Set();
+  const seenPdfs = new Set();
+  const pdfForImage = new Map();
   const origin = new URL(site.start[0]).origin;
   const include = site.include || [new URL(site.start[0]).pathname];
   let pages = 0;
@@ -374,6 +438,26 @@ async function fromWebsite(site, cats, cfg) {
       } catch { /* zły adres */ }
     }
 
+    const addImage = (abs, altRaw) => {
+      if (!IMG_EXT.test(new URL(abs).pathname) || SKIP_IMG.test(abs)) return null;
+      const full = abs.replace(/-\d{2,4}x\d{2,4}(\.(png|jpe?g|webp|gif))/i, '$1');  // WordPress: pełny rozmiar
+      if (seenImgs.has(full)) return full;
+      seenImgs.add(full);
+      const alt = decodeEntities(altRaw || '').trim();
+      if (/kategori|categor/i.test(alt)) return null;            // banery kategorii
+      const file = fileTitle(full);
+      if (blocked(`${alt} ${file} ${pageUrl.replace(origin, '')} ${pageTitle}`, cfg)) return null;
+      out.push({
+        id: `w-${hash(full)}`, cat: pickCat(`${alt} ${file}`),
+        title: niceTitle(alt || file),
+        thumb: abs, full, checkUrl: abs, referer: pageUrl, page: pageUrl,
+        license: `© ${new URL(pageUrl).hostname.replace(/^www\./, '')} – do użytku domowego`,
+        source: site.name,
+      });
+      return full;
+    };
+    const pickCat = (text) => classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
+
     // obrazki
     for (const m of html.matchAll(/<img\s[^>]*>/gi)) {
       const a = attrs(m[0]);
@@ -383,37 +467,58 @@ async function fromWebsite(site, cats, cfg) {
       if (!src || src.startsWith('data:')) continue;
       let abs;
       try { abs = new URL(decodeEntities(src), pageUrl).href; } catch { continue; }
-      if (!IMG_EXT.test(new URL(abs).pathname) || SKIP_IMG.test(abs)) continue;
       const w = parseInt(a.width, 10), h = parseInt(a.height, 10);
       if ((w && w < 120) || (h && h < 120)) continue;
-      const full = abs.replace(/-\d{2,4}x\d{2,4}(\.(png|jpe?g|webp|gif))/i, '$1');  // WordPress: pełny rozmiar
-      if (seenImgs.has(full)) continue;
-      seenImgs.add(full);
+      addImage(abs, a.alt || a.title);
+    }
 
-      const alt = decodeEntities(a.alt || a.title || '').trim();
-      if (/kategori|categor/i.test(alt)) continue;            // banery kategorii
-      const file = decodeURIComponent(full.split('/').pop().split('?')[0]).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
-      const text = `${alt} ${file} ${pageUrl.replace(origin, '')} ${pageTitle}`;
-      if (blocked(text, cfg)) continue;
-      const cat = classify(`${alt} ${file}`, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
-      const title = (alt || file).replace(/kolorowank[aiy]?( do druku)?|colou?ring (page|sheet)s?|printable|free|do druku|dla dzieci|for kids/gi, '')
-        .replace(/\s+/g, ' ').replace(/^[\s\-–:]+|[\s\-–:]+$/g, '').slice(0, 50);
-      out.push({
-        id: `w-${hash(full)}`, cat,
-        title: title ? title[0].toUpperCase() + title.slice(1) : 'Kolorowanka',
-        thumb: abs, full, checkUrl: abs, referer: pageUrl, page: pageUrl,
-        license: `© ${new URL(pageUrl).hostname.replace(/^www\./, '')} – do użytku domowego`,
-        source: site.name,
-      });
+    // pliki PDF
+    const pdfs = [];
+    for (const m of html.matchAll(/<a\s[^>]*href\s*=\s*["']([^"']+\.pdf(\?[^"']*)?)["'][^>]*>([\s\S]{0,800}?)<\/a>/gi)) {
+      try {
+        const url = new URL(decodeEntities(m[1]), pageUrl).href;
+        const same = pdfs.find((x) => x.url.split('?')[0] === url.split('?')[0]);
+        if (same) same.inner += m[3]; else pdfs.push({ url, inner: m[3] });
+      } catch { /* zły adres */ }
+    }
+    if (pdfs.length) {
+      const meta = (prop) => decodeEntities((html.match(new RegExp(`<meta[^>]+property=["']${prop}["'][^>]+content=["']([^"']+)`, 'i')) || [])[1] || '');
+      const ogImage = meta('og:image');
+      const ogTitle = meta('og:title') || pageTitle;
+      for (const [i, p] of pdfs.entries()) {
+        if (seenPdfs.has(p.url)) continue;
+        seenPdfs.add(p.url);
+        // obrazek w środku linku albo (dla jedynego PDF na stronie) główny obrazek strony
+        const innerImg = (p.inner.match(/<img\s[^>]*>/i) || [])[0];
+        let imgFull = null;
+        if (innerImg) {
+          const a = attrs(innerImg);
+          const src = a['data-lazy-src'] || a['data-src'] || a.src;
+          if (src && !src.startsWith('data:')) { try { imgFull = addImage(new URL(decodeEntities(src), pageUrl).href, a.alt || ogTitle); } catch { /* */ } }
+        }
+        if (!imgFull && ogImage && pdfs.length === 1 && i === 0) { try { imgFull = addImage(new URL(ogImage, pageUrl).href, ogTitle); } catch { /* */ } }
+        if (imgFull) { pdfForImage.set(imgFull, p.url); continue; }
+        // sam PDF – podgląd zrobi bot (pierwsza strona)
+        const name = stripTags(p.inner) || fileTitle(p.url);
+        if (blocked(`${name} ${pageTitle}`, cfg)) continue;
+        out.push({
+          id: `p-${hash(p.url)}`, cat: pickCat(`${name} ${fileTitle(p.url)}`),
+          title: niceTitle(name.length > 3 && !/pobierz|download|pdf/i.test(name) ? name : fileTitle(p.url)),
+          thumb: null, full: null, pdf: p.url, pdfOnly: true, renderPdf: true, referer: pageUrl, page: pageUrl,
+          license: `© ${new URL(pageUrl).hostname.replace(/^www\./, '')} – do użytku domowego`,
+          source: site.name,
+        });
+      }
     }
   }
+  for (const it of out) if (!it.pdf && pdfForImage.has(it.full)) it.pdf = pdfForImage.get(it.full);
   log(`   ${site.name}: ${pages} stron, ${out.length} obrazków-kandydatów`);
   return out;
 }
 
 // ================================================================ Główna część
 async function main() {
-  const cfg = JSON.parse(await readFile(path.join(ROOT, 'bot', 'sources.json'), 'utf8'));
+  const cfg = JSON.parse(await readFile(process.env.BOT_SOURCES || path.join(ROOT, 'bot', 'sources.json'), 'utf8'));
   const seed = JSON.parse(await readFile(path.join(ROOT, 'bot', 'seed.json'), 'utf8'));
   try { cache = JSON.parse(await readFile(CACHE, 'utf8')); } catch { cache = {}; }
   let old = { categories: [] };
@@ -463,7 +568,7 @@ async function main() {
     const push = (it) => {
       if (seen.has(it.id) || items.length >= cfg.maxPerCategory) return;
       seen.add(it.id);
-      const { checkUrl, referer, cat: _c, ...clean } = it;   // eslint-disable-line no-unused-vars
+      const { checkUrl, referer, renderPdf, cat: _c, ...clean } = it;   // eslint-disable-line no-unused-vars
       items.push(clean);
     };
     for (const s of seed.filter((x) => x.category === cat.id)) {
@@ -510,6 +615,11 @@ async function main() {
   if (DRY) { log(`[--dry] razem ${catalog.count} kolorowanek – nic nie zapisuję`); return; }
   await writeFile(CACHE, JSON.stringify(cache));
   await writeFile(CATALOG, `${JSON.stringify(catalog, null, 1)}\n`);
+  // usuń podglądy PDF, których nie ma już w katalogu
+  if (!OUT_ARG) {
+    const used = new Set(out.flatMap((c) => c.items.map((i) => i.thumb)));
+    for (const f of await readdir(PREVIEWS).catch(() => [])) if (!used.has(`previews/${f}`)) await unlink(path.join(PREVIEWS, f));
+  }
   log(`✅ Zapisano ${path.relative(ROOT, CATALOG)}: ${catalog.count} kolorowanek`);
 }
 

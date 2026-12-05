@@ -1290,12 +1290,13 @@
   {
    "name": "Kolorowanka.fun",
    "start": [
-    "https://kolorowanka.fun/motywy-kolorowanek/"
+    "https://kolorowanka.fun/do-druku/kolorowanki/"
    ],
    "include": [
-    "/"
+    "/do-druku/kolorowanki",
+    "/kolorowanki/"
    ],
-   "maxPages": 60
+   "maxPages": 120
   },
   {
    "name": "PsiPark",

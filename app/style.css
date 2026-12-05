@@ -121,6 +121,8 @@ svg .dot { fill: currentColor; stroke: none; }
 .card:active { transform: scale(.96); }
 .card .thumb { aspect-ratio: 3 / 4; border-radius: 14px; background: #faf9ff; overflow: hidden; display: grid; place-items: center; }
 .card img { width: 100%; height: 100%; object-fit: contain; }
+.card .thumb { position: relative; }
+.badge { position: absolute; right: 6px; top: 6px; font-style: normal; font-weight: 900; font-size: .7rem; color: #fff; background: #e11d48; padding: 3px 7px; border-radius: 8px; }
 .card span { font-weight: 800; font-size: .95rem; padding: 0 4px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ============ Nagłówek kategorii ============ */

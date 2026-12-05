@@ -22,8 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Zainstaluj zależności (sharp – analiza obrazków)
-        run: npm ci --omit=dev || npm install --omit=dev
+      - name: Zainstaluj zależności (sharp – analiza obrazków, poppler – podglądy PDF)
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null || echo "brak poppler-utils – PDF-y bez obrazka zostaną pominięte"
+          npm ci --omit=dev || npm install --omit=dev
       - name: Uruchom bota
         run: node bot/crawl.mjs $BOT_ARGS
         env:
@@ -31,9 +33,10 @@ jobs:
           BOT_USER_AGENT: KolorowankiBot/2.0 (+https://github.com/${{ github.repository }})
       - name: Zapisz nowy katalog
         run: |
-          if [ -z "$(git status --porcelain app/catalog.json bot/cache.json)" ]; then echo "Bez zmian"; exit 0; fi
+          if [ -z "$(git status --porcelain app/catalog.json bot/cache.json app/previews)" ]; then echo "Bez zmian"; exit 0; fi
           git config user.name "kolorowanki-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/catalog.json bot/cache.json
+          git add -A app/catalog.json bot/cache.json app/previews
           git commit -m "Bot: aktualizacja katalogu kolorowanek"
-          git push
+          # ktoś mógł w międzyczasie wypchnąć zmiany – dołącz je przed wysłaniem
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done

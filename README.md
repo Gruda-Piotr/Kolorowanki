@@ -64,6 +64,10 @@ Wymaga Node.js 18+ i `npm install` (biblioteka `sharp` do analizy obrazków).
    Obrazki z tych stron są chronione prawem autorskim – aplikacja jest do użytku domowego.
    Pinterest jest pominięty: jego regulamin i `robots.txt` zabraniają automatycznego pobierania.
    psipark.pl i colorconfetti.com blokują roboty w `robots.txt`, więc bot je omija.
+   **PDF-y:** jeśli przy PDF jest obrazek (w linku albo jako główny obrazek strony), aplikacja pokazuje
+   i drukuje obrazek, a link do PDF zapisuje obok. PDF bez obrazka bot otwiera, rysuje podgląd
+   pierwszej strony (`pdftoppm` z pakietu poppler-utils), sprawdza filtrem czarno‑białym i zapisuje
+   mały podgląd w `app/previews/`; „Drukuj” otwiera wtedy oryginalny PDF.
 4. **Własne kolorowanki** z `app/pages` (lista w `bot/seed.json`).
 
 **Wyszukiwarki Google / Bing:** automatyczne pobieranie wyników Google jest zabronione regulaminem

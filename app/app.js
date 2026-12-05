@@ -88,7 +88,8 @@
   // ---------- Elementy ----------
   function pictureCard(it) {
     return el('button', { class: 'card', 'aria-label': it.title, onclick: () => openPreview(it) },
-      el('div', { class: 'thumb' }, el('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' })),
+      el('div', { class: 'thumb' }, el('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' }),
+        it.pdf ? el('em', { class: 'badge' }, 'PDF') : null),
       el('span', {}, it.title));
   }
 
@@ -247,6 +248,7 @@
   }
 
   function preparePrint(it) {
+    if (it.pdfOnly) { setPrintReady(true); return; }   // drukujemy oryginalny PDF
     setPrintReady(false);
     printImg.onload = () => {
       if (current !== it) return;
@@ -264,6 +266,12 @@
 
   function printCurrent() {
     if (!current) return;
+    if (current.pdfOnly) {
+      // PDF otwiera się w przeglądarce – tam: Udostępnij → Drukuj
+      window.open(current.pdf, '_blank', 'noopener');
+      toast('📄 Otwieram PDF – wybierz „Drukuj”', 3500);
+      return;
+    }
     if (!printReady) { toast('⏳ Chwileczkę, obrazek się ładuje…'); return; }
     window.print();
   }

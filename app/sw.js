@@ -1,5 +1,5 @@
 /* Service worker: aplikacja działa offline, a obejrzane kolorowanki są zapamiętywane. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'images-v1';
 const MAX_IMAGES = 300;
