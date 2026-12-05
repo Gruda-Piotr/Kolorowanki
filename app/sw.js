@@ -1,7 +1,7 @@
 /* Service worker: aplikacja działa offline, a obejrzane kolorowanki są zapamiętywane. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `shell-${VERSION}`;
-const IMAGES = 'images-v1';
+const IMAGES = 'images-v2';   // v2: usuwa zapamiętane błędne odpowiedzi (403) z v1
 const MAX_IMAGES = 300;
 
 const SHELL_FILES = [
@@ -43,15 +43,38 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Obrazki (lokalne i z internetu): najpierw pamięć, potem sieć.
-  if (req.destination === 'image' || /\.(png|jpe?g|svg|webp|gif)$/i.test(url.pathname)) {
+  // Obrazki z innych stron: najpierw sieć (bez nagłówka Referer – część stron blokuje obrazki
+  // osadzane gdzie indziej), a bez internetu – zapamiętana kopia.
+  // Odpowiedzi z innych domen są „nieprzezroczyste” (nie widać, czy to nie błąd 403),
+  // dlatego kopia służy tylko offline i nigdy nie zasłania świeżej odpowiedzi.
+  const isImage = req.destination === 'image' || /\.(png|jpe?g|svg|webp|gif)$/i.test(url.pathname);
+  if (isImage && url.origin !== location.origin) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(new Request(req.url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer' }));
+        if (res.ok || res.type === 'opaque') {
+          const copy = res.clone();
+          caches.open(IMAGES).then((c) => c.put(req.url, copy)).then(trimImages);
+        }
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req.url);
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  // Własne obrazki (np. podglądy PDF): najpierw pamięć, potem sieć.
+  if (isImage) {
     e.respondWith((async () => {
       const hit = await caches.match(req);
       if (hit) return hit;
       const res = await fetch(req);
-      if (res.ok || res.type === 'opaque') {
-        const c = await caches.open(IMAGES);
-        c.put(req, res.clone()).then(trimImages);
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(IMAGES).then((c) => c.put(req, copy)).then(trimImages);
       }
       return res;
     })());

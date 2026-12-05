@@ -86,9 +86,21 @@
   }
 
   // ---------- Elementy ----------
+  /** Miniaturka się nie wczytała: spróbuj dużego obrazka, a jeśli i to nie działa – schowaj kartę. */
+  function thumbFailed(it) {
+    return (e) => {
+      const img = e.currentTarget;
+      if (it.full && img.getAttribute('src') !== it.full) img.src = it.full;
+      else img.closest('.card')?.remove();
+    };
+  }
+
   function pictureCard(it) {
     return el('button', { class: 'card', 'aria-label': it.title, onclick: () => openPreview(it) },
-      el('div', { class: 'thumb' }, el('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' }),
+      el('div', { class: 'thumb' }, el('img', {
+        src: it.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer',
+        onerror: thumbFailed(it),
+      }),
         it.pdf ? el('em', { class: 'badge' }, 'PDF') : null),
       el('span', {}, it.title));
   }
