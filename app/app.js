@@ -1,31 +1,36 @@
 /* Kolorowanki – prosta PWA dla dzieci.
- * Widoki (w adresie po #):  #/  – kategorie,  #/k/<id> – obrazki z kategorii,  #/ulubione
+ * Widoki (w adresie po #):  #/  – start,  #/k/<id> – kategoria,  #/ulubione
  */
 (() => {
   'use strict';
 
-  const COLORS = ['#e63946', '#fb8500', '#219ebc', '#52b788', '#8e44ad', '#f15bb5', '#00a6a6', '#3a86ff', '#ff6b6b', '#6a994e'];
+  // Pastelowe pary kolorów kafelków: tło + akcent
+  const PALETTE = [
+    ['#ffe4e6', '#e11d48'], ['#dcfce7', '#16a34a'], ['#dbeafe', '#2563eb'], ['#ede9fe', '#7c3aed'],
+    ['#fce7f3', '#db2777'], ['#ffedd5', '#ea580c'], ['#e0f2fe', '#0284c7'], ['#ccfbf1', '#0d9488'],
+    ['#fef9c3', '#a16207'], ['#f3e8ff', '#9333ea'],
+  ];
   const FAV_KEY = 'kolorowanki.ulubione';
 
   const $ = (s) => document.querySelector(s);
   const view = $('#view');
-  const title = $('#title');
-  const btnBack = $('#btn-back');
   const preview = $('#preview');
   const previewImg = $('#preview-img');
   const printImg = $('#print-img');
 
   let catalog = { categories: [] };
-  let byId = new Map();          // id obrazka -> obrazek
+  let byId = new Map();          // id obrazka -> obrazek (z polem cat)
+  let catById = new Map();       // id kategorii -> kategoria (z kolorami)
   let current = null;            // obrazek w podglądzie
-  let currentList = [];          // obrazki widoczne teraz (dla "Losuj")
+  let currentList = [];          // obrazki widoczne teraz (dla „Losuj”)
+  let query = '';
 
   // ---------- Ulubione ----------
   const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
   const saveFavs = () => localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
 
   // ---------- Pomocnicze ----------
-  function toast(msg, ms = 2200) {
+  function toast(msg, ms = 2000) {
     const t = $('#toast');
     t.textContent = msg;
     t.classList.add('show');
@@ -36,12 +41,42 @@
   function el(tag, attrs = {}, ...children) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
       if (k === 'style') e.style.cssText = v;
       else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
       else e.setAttribute(k, v);
     }
-    for (const c of children) e.append(c);
+    for (const c of children) if (c != null) e.append(c);
     return e;
+  }
+
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `#i-${name}`);
+    svg.append(use);
+    return svg;
+  }
+
+  /** 1 obrazek, 2 obrazki, 5 obrazków, 22 obrazki … */
+  function plural(n) {
+    const d = n % 10, dd = n % 100;
+    if (n === 1) return `${n} obrazek`;
+    if (d >= 2 && d <= 4 && !(dd >= 12 && dd <= 14)) return `${n} obrazki`;
+    return `${n} obrazków`;
+  }
+
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+
+  const tintStyle = (c) => `--tint:${c.tint};--accent:${c.accent}`;
+
+  /** Ta sama „losowość” przez cały dzień – codziennie inne propozycje. */
+  function dailyPicks(n) {
+    const all = [...byId.values()];
+    let seed = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''));
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return all.slice(0, n);
   }
 
   // ---------- Dane ----------
@@ -50,44 +85,103 @@
     if (!res.ok) throw new Error('Brak katalogu');
     catalog = await res.json();
     byId = new Map();
-    for (const c of catalog.categories) for (const it of c.items) byId.set(it.id, { ...it, cat: c.id });
+    catById = new Map();
+    catalog.categories.forEach((c, i) => {
+      const [tint, accent] = PALETTE[i % PALETTE.length];
+      const cat = { ...c, tint, accent };
+      catById.set(c.id, cat);
+      for (const it of c.items) byId.set(it.id, { ...it, cat: c.id });
+    });
+  }
+
+  // ---------- Elementy ----------
+  function pictureCard(it) {
+    return el('button', { class: 'card', 'aria-label': it.title, onclick: () => openPreview(it) },
+      el('div', { class: 'thumb' }, el('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async' })),
+      el('span', {}, it.title));
+  }
+
+  function categoryTile(c) {
+    return el('button', { class: 'cat', style: tintStyle(c), onclick: () => go(`#/k/${c.id}`) },
+      el('span', { class: 'emoji' }, c.emoji || '🎨'),
+      el('span', {}, el('b', {}, c.name), el('small', {}, plural(c.items.length))));
+  }
+
+  function setTab(name) {
+    document.querySelectorAll('.tab[data-tab]').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
   }
 
   // ---------- Widoki ----------
-  function showCategories() {
-    title.textContent = '🖍️ Kolorowanki';
-    btnBack.hidden = true;
+  function showHome() {
+    setTab('home');
+    const cats = [...catById.values()].filter((c) => c.items.length);
     currentList = [...byId.values()];
-    const grid = el('div', { class: 'grid' });
 
-    if (favs.size) {
-      grid.append(el('button', { class: 'cat', style: 'background:#ffb703;color:#2b2d42', onclick: () => go('#/ulubione') },
-        el('span', { class: 'emoji' }, '⭐'), 'Ulubione', el('span', { class: 'count' }, String(favs.size))));
-    }
-    catalog.categories.forEach((c, i) => {
-      if (!c.items.length) return;
-      grid.append(el('button', {
-        class: 'cat', style: `background:${c.color || COLORS[i % COLORS.length]}`,
-        onclick: () => go(`#/k/${c.id}`),
-      }, el('span', { class: 'emoji' }, c.emoji || '🎨'), c.name, el('span', { class: 'count' }, String(c.items.length))));
+    const input = el('input', {
+      type: 'search', placeholder: 'Szukaj: kotek, auto, dinozaur…', 'aria-label': 'Szukaj kolorowanki',
+      value: query, enterkeyhint: 'search',
     });
-    view.replaceChildren(grid);
+    const results = el('div');
+
+    const renderResults = () => {
+      query = input.value.trim();
+      if (!query) {
+        results.replaceChildren(
+          el('button', { class: 'banner', onclick: randomPick },
+            el('div', { class: 'banner-text' },
+              el('h2', {}, 'Nie wiesz, co wybrać?'),
+              el('p', {}, 'Wylosuj kolorowankę niespodziankę!'),
+              el('span', { class: 'chip' }, icon('dice'), 'Losuj')),
+            el('div', { class: 'banner-art' }, '🎁')),
+          el('div', { class: 'section-head' }, el('h3', {}, 'Kategorie'), el('span', {}, `${cats.length}`)),
+          el('div', { class: 'cats' }, ...cats.map(categoryTile)),
+          el('div', { class: 'section-head' }, el('h3', {}, '✨ Na dziś'), el('span', {}, 'nowe codziennie')),
+          el('div', { class: 'rail' }, ...dailyPicks(10).map(pictureCard)),
+        );
+        currentList = [...byId.values()];
+        return;
+      }
+      const q = norm(query);
+      const found = [...byId.values()].filter((it) => norm(`${it.title} ${catById.get(it.cat)?.name || ''}`).includes(q));
+      const matchCats = cats.filter((c) => norm(c.name).includes(q));
+      currentList = found;
+      results.replaceChildren(
+        matchCats.length ? el('div', { class: 'section-head' }, el('h3', {}, 'Kategorie')) : null,
+        matchCats.length ? el('div', { class: 'cats' }, ...matchCats.map(categoryTile)) : null,
+        el('div', { class: 'section-head' }, el('h3', {}, 'Obrazki'), el('span', {}, plural(found.length))),
+        found.length
+          ? el('div', { class: 'pics' }, ...found.slice(0, 120).map(pictureCard))
+          : el('div', { class: 'empty' }, el('span', { class: 'art' }, '🔍'), 'Nic nie znalazłem. Spróbuj innego słowa!'),
+      );
+    };
+    input.addEventListener('input', renderResults);
+
+    const hour = new Date().getHours();
+    const hi = hour < 12 ? 'Dzień dobry! ☀️' : hour < 18 ? 'Cześć! 👋' : 'Dobry wieczór! 🌙';
+
+    view.replaceChildren(
+      el('header', { class: 'hello' },
+        el('div', { class: 'hello-text' }, el('small', {}, hi), el('h1', {}, 'Co dziś pokolorujesz?')),
+        el('div', { class: 'avatar', 'aria-hidden': 'true' }, '🖍️')),
+      el('label', { class: 'search' }, icon('search'), input),
+      results,
+    );
+    renderResults();
   }
 
-  function showPictures(heading, items) {
-    title.textContent = heading;
-    btnBack.hidden = false;
+  function showList({ emoji, title, subtitle, style, items, tab }) {
+    setTab(tab);
     currentList = items;
-    if (!items.length) {
-      view.replaceChildren(el('div', { class: 'empty' }, el('span', { class: 'emoji' }, '🙈'), 'Tu jeszcze nic nie ma.'));
-      return;
-    }
-    const grid = el('div', { class: 'grid' });
-    for (const it of items) {
-      grid.append(el('button', { class: 'pic', 'aria-label': it.title, onclick: () => openPreview(it) },
-        el('img', { src: it.thumb, alt: it.title, loading: 'lazy', decoding: 'async' })));
-    }
-    view.replaceChildren(grid);
+    view.replaceChildren(
+      el('header', { class: 'cat-hero', style },
+        el('button', { class: 'icon-btn', 'aria-label': 'Wróć', onclick: () => go('#/') }, icon('back')),
+        el('div', { style: 'flex:1;min-width:0' }, el('h1', {}, title), el('small', {}, subtitle)),
+        el('span', { class: 'emoji', 'aria-hidden': 'true' }, emoji)),
+      items.length
+        ? el('div', { class: 'pics' }, ...items.map(pictureCard))
+        : el('div', { class: 'empty' }, el('span', { class: 'art' }, '💜'),
+          tab === 'fav' ? 'Stuknij serduszko przy obrazku, a zobaczysz go tutaj.' : 'Tu jeszcze nic nie ma.'),
+    );
     window.scrollTo(0, 0);
   }
 
@@ -95,11 +189,22 @@
     const h = location.hash || '#/';
     const m = h.match(/^#\/k\/(.+)$/);
     if (m) {
-      const c = catalog.categories.find((x) => x.id === decodeURIComponent(m[1]));
-      if (c) return showPictures(`${c.emoji || '🎨'} ${c.name}`, c.items.map((it) => byId.get(it.id)));
+      const c = catById.get(decodeURIComponent(m[1]));
+      if (c) {
+        return showList({
+          emoji: c.emoji || '🎨', title: c.name, subtitle: plural(c.items.length), style: tintStyle(c),
+          items: c.items.map((it) => byId.get(it.id)), tab: null,
+        });
+      }
     }
-    if (h === '#/ulubione') return showPictures('⭐ Ulubione', [...favs].map((id) => byId.get(id)).filter(Boolean));
-    showCategories();
+    if (h === '#/ulubione') {
+      const items = [...favs].map((id) => byId.get(id)).filter(Boolean);
+      return showList({
+        emoji: '💜', title: 'Ulubione', subtitle: plural(items.length), style: '--tint:#fce7f3;--accent:#db2777', items, tab: 'fav',
+      });
+    }
+    showHome();
+    window.scrollTo(0, 0);
   }
 
   function go(hash) {
@@ -109,6 +214,9 @@
   // ---------- Podgląd ----------
   function openPreview(it) {
     current = it;
+    const c = catById.get(it.cat);
+    preview.style.cssText = c ? tintStyle(c) : '';
+    $('#preview-cat').textContent = c ? `${c.emoji || ''} ${c.name}` : '';
     previewImg.src = it.thumb;           // od razu coś pokaż…
     const big = new Image();             // …a potem wersję w dużej rozdzielczości
     big.onload = () => { if (current === it) previewImg.src = it.full; };
@@ -122,12 +230,17 @@
     if (!preview.open) preview.showModal();
   }
 
-  function closePreview() { preview.close(); current = null; }
+  function closePreview() { preview.close(); }
 
   function updateFavBtn() {
-    const on = current && favs.has(current.id);
-    $('#btn-fav').classList.toggle('on', !!on);
-    $('#btn-fav').setAttribute('aria-pressed', String(!!on));
+    const on = !!(current && favs.has(current.id));
+    $('#btn-fav').classList.toggle('on', on);
+    $('#btn-fav').setAttribute('aria-pressed', String(on));
+  }
+
+  function randomPick() {
+    const list = currentList.length ? currentList : [...byId.values()];
+    if (list.length) openPreview(list[Math.floor(Math.random() * list.length)]);
   }
 
   // ---------- Drukowanie ----------
@@ -141,34 +254,30 @@
       }
       await printImg.decode?.().catch(() => {});
     } catch {
-      toast('😕 Nie udało się pobrać obrazka. Sprawdź internet.');
+      toast('😕 Nie udało się pobrać obrazka');
       return;
     }
     window.print();
   }
 
   // ---------- Zdarzenia ----------
-  btnBack.addEventListener('click', () => go('#/'));
   $('#btn-close').addEventListener('click', closePreview);
   $('#btn-print').addEventListener('click', printCurrent);
   $('#btn-fav').addEventListener('click', () => {
     if (!current) return;
     if (favs.has(current.id)) { favs.delete(current.id); toast('Usunięto z ulubionych'); }
-    else { favs.add(current.id); toast('⭐ Dodano do ulubionych!'); }
+    else { favs.add(current.id); toast('💜 Dodano do ulubionych!'); }
     saveFavs();
     updateFavBtn();
   });
-  $('#btn-random').addEventListener('click', () => {
-    const list = currentList.length ? currentList : [...byId.values()];
-    if (list.length) openPreview(list[Math.floor(Math.random() * list.length)]);
-  });
-  preview.addEventListener('close', () => { if (location.hash === '#/ulubione') route(); });
+  $('#btn-random').addEventListener('click', randomPick);
+  preview.addEventListener('close', () => { current = null; if (location.hash === '#/ulubione') route(); });
   window.addEventListener('hashchange', route);
 
   // ---------- Start ----------
   loadCatalog()
     .then(route)
-    .catch(() => view.replaceChildren(el('div', { class: 'empty' }, el('span', { class: 'emoji' }, '📡'),
+    .catch(() => view.replaceChildren(el('div', { class: 'empty' }, el('span', { class: 'art' }, '📡'),
       'Nie mogę wczytać kolorowanek. Połącz się z internetem i spróbuj ponownie.')));
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

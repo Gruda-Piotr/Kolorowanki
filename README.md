@@ -20,14 +20,22 @@ bot/
   pages.yml          ← publikacja aplikacji na GitHub Pages
 ```
 
+## Wygląd
+
+Styl wzorowany na popularnych darmowych zestawach UI dla dzieci (Figma Community):
+pastelowe karty kategorii, zaokrąglona czcionka **Baloo 2** (nagłówki) i **Nunito** (tekst) –
+obie na licencji SIL OFL, dołączone do aplikacji (działają offline, mają pełne polskie znaki),
+obrysowane ikony, gradientowy przycisk **Drukuj** i pływający dolny pasek nawigacji.
+Kolory i zaokrąglenia są zdefiniowane jako zmienne na początku `app/style.css`.
+
 ## Jak dziecko z tego korzysta
 
 | Ekran | Co robi |
 |---|---|
-| Kategorie | Duże kolorowe kafelki z obrazkiem (🐶 Zwierzęta, 🦕 Dinozaury, 🚗 Pojazdy …) |
-| Obrazki | Siatka dużych miniatur – stuknij, żeby zobaczyć |
-| Podgląd | **⬅️ Wróć**, **⭐** (ulubione), **🖨️ DRUKUJ** |
-| 🎲 Losuj | Losowa kolorowanka (z aktualnej kategorii albo ze wszystkich) |
+| Start | Powitanie, wyszukiwarka, baner „Losuj”, kafelki kategorii, pasek „✨ Na dziś” (codziennie inne) |
+| Kategoria | Siatka dużych kart z miniaturami – stuknij, żeby zobaczyć |
+| Podgląd | **‹** wróć, **♥** ulubione, duży przycisk **🖨️ Drukuj** |
+| Dolny pasek | **Start** · **🎲** losowa kolorowanka · **Ulubione** |
 
 Drukowanie otwiera systemowe okno druku z samą kolorowanką dopasowaną do kartki A4.
 Obejrzane kolorowanki są zapamiętywane – można je wydrukować także bez internetu.

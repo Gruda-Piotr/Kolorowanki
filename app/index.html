@@ -4,34 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kolorowanki</title>
-  <meta name="theme-color" content="#ffb703">
+  <meta name="theme-color" content="#f5f3ff">
   <meta name="description" content="Kolorowanki dla dzieci – wybierz obrazek i wydrukuj!">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kolorowanki">
+  <link rel="preload" href="fonts/baloo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <button id="btn-back" class="big-btn back" hidden aria-label="Wróć">⬅️ <span>Wróć</span></button>
-    <h1 id="title">🖍️ Kolorowanki</h1>
-    <button id="btn-random" class="big-btn random" aria-label="Losuj obrazek">🎲 <span>Losuj</span></button>
-  </header>
+  <!-- Ikony (wzór: obrysowane, zaokrąglone – jak w popularnych zestawach UI) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.7-1.8 4.7-9.3 9.3-9.3 9.3z"/></symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.5" cy="8.5" r="1.3" class="dot"/><circle cx="15.5" cy="15.5" r="1.3" class="dot"/><circle cx="15.5" cy="8.5" r="1.3" class="dot"/><circle cx="8.5" cy="15.5" r="1.3" class="dot"/><circle cx="12" cy="12" r="1.3" class="dot"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    </defs>
+  </svg>
 
-  <main id="view"></main>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <main id="view" class="view"></main>
+
+  <!-- Dolny pasek -->
+  <nav class="tabbar" aria-label="Menu">
+    <a href="#/" class="tab" data-tab="home"><svg><use href="#i-home"/></svg><span>Start</span></a>
+    <button class="tab tab-main" id="btn-random" aria-label="Losuj obrazek"><svg><use href="#i-dice"/></svg></button>
+    <a href="#/ulubione" class="tab" data-tab="fav"><svg><use href="#i-heart"/></svg><span>Ulubione</span></a>
+  </nav>
 
   <!-- Podgląd jednej kolorowanki -->
   <dialog id="preview" aria-label="Podgląd kolorowanki">
-    <div class="preview-inner">
-      <img id="preview-img" alt="">
-      <p id="preview-title"></p>
-      <div class="preview-actions">
-        <button id="btn-close" class="big-btn back">⬅️ <span>Wróć</span></button>
-        <button id="btn-fav" class="big-btn fav" aria-label="Ulubione">⭐</button>
-        <button id="btn-print" class="big-btn print">🖨️ <span>DRUKUJ</span></button>
+    <div class="sheet">
+      <div class="sheet-top">
+        <button id="btn-close" class="icon-btn" aria-label="Zamknij"><svg><use href="#i-back"/></svg></button>
+        <span id="preview-cat" class="pill"></span>
+        <button id="btn-fav" class="icon-btn fav" aria-label="Dodaj do ulubionych"><svg><use href="#i-heart"/></svg></button>
       </div>
+      <div class="sheet-paper"><img id="preview-img" alt=""></div>
+      <h2 id="preview-title"></h2>
+      <button id="btn-print" class="cta"><svg><use href="#i-print"/></svg> Drukuj</button>
       <p id="preview-credit" class="credit"></p>
     </div>
   </dialog>

@@ -1,5 +1,5 @@
 /* Service worker: aplikacja działa offline, a obejrzane kolorowanki są zapamiętywane. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'images-v1';
 const MAX_IMAGES = 300;
@@ -7,6 +7,8 @@ const MAX_IMAGES = 300;
 const SHELL_FILES = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'catalog.json',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'fonts/baloo-2-latin-wght-normal.woff2', 'fonts/baloo-2-latin-ext-wght-normal.woff2',
+  'fonts/nunito-latin-wght-normal.woff2', 'fonts/nunito-latin-ext-wght-normal.woff2',
 ];
 
 self.addEventListener('install', (e) => {
