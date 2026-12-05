@@ -23,7 +23,7 @@ jobs:
           BOT_USER_AGENT: KolorowankiBot/1.0 (+https://github.com/${{ github.repository }})
       - name: Zapisz nowy katalog
         run: |
-          if git diff --quiet app/catalog.json; then echo "Bez zmian"; exit 0; fi
+          if [ -z "$(git status --porcelain app/catalog.json)" ]; then echo "Bez zmian"; exit 0; fi
           git config user.name "kolorowanki-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/catalog.json
