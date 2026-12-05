@@ -1,0 +1,13 @@
+{
+  "name": "kolorowanki-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA z kolorowankami dla dzieci + bot zbierający katalog",
+  "type": "module",
+  "scripts": {
+    "bot": "node bot/crawl.mjs",
+    "bot:test": "node bot/crawl.mjs --dry",
+    "start": "npx --yes serve app -l 8080"
+  },
+  "engines": { "node": ">=18" }
+}

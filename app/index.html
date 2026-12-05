@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kolorowanki</title>
+  <meta name="theme-color" content="#ffb703">
+  <meta name="description" content="Kolorowanki dla dzieci – wybierz obrazek i wydrukuj!">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kolorowanki">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <button id="btn-back" class="big-btn back" hidden aria-label="Wróć">⬅️ <span>Wróć</span></button>
+    <h1 id="title">🖍️ Kolorowanki</h1>
+    <button id="btn-random" class="big-btn random" aria-label="Losuj obrazek">🎲 <span>Losuj</span></button>
+  </header>
+
+  <main id="view"></main>
+
+  <!-- Podgląd jednej kolorowanki -->
+  <dialog id="preview" aria-label="Podgląd kolorowanki">
+    <div class="preview-inner">
+      <img id="preview-img" alt="">
+      <p id="preview-title"></p>
+      <div class="preview-actions">
+        <button id="btn-close" class="big-btn back">⬅️ <span>Wróć</span></button>
+        <button id="btn-fav" class="big-btn fav" aria-label="Ulubione">⭐</button>
+        <button id="btn-print" class="big-btn print">🖨️ <span>DRUKUJ</span></button>
+      </div>
+      <p id="preview-credit" class="credit"></p>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Tylko do drukowania -->
+  <div id="print-area" aria-hidden="true"><img id="print-img" alt=""></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

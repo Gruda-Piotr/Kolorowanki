@@ -1,0 +1,8 @@
+[
+  { "file": "pages/kot.svg", "title": "Kotek", "category": "zwierzeta" },
+  { "file": "pages/rybka.svg", "title": "Rybka", "category": "zwierzeta" },
+  { "file": "pages/domek.svg", "title": "Domek", "category": "rozne" },
+  { "file": "pages/kwiatek.svg", "title": "Kwiatek", "category": "przyroda" },
+  { "file": "pages/autko.svg", "title": "Autko", "category": "pojazdy" },
+  { "file": "pages/rakieta.svg", "title": "Rakieta", "category": "kosmos" }
+]

@@ -1,0 +1,98 @@
+{
+  "_info": "Konfiguracja bota. Kategorie widoczne w aplikacji, a w każdej: skąd brać kolorowanki. Szczegóły w README.md.",
+  "perQueryLimit": 25,
+  "maxPerCategory": 120,
+  "allowedLicenses": ["public domain", "pd", "cc0", "cc by", "cc-by", "cc by-sa", "cc-by-sa", "fal", "free art license"],
+  "blockedWords": ["nude", "naked", "erotic", "sex", "gore", "blood", "weapon", "gun", "rifle", "nazi", "swastika", "skull", "corpse", "war crime"],
+
+  "categories": [
+    {
+      "id": "zwierzeta", "name": "Zwierzęta", "emoji": "🐶", "color": "#e63946",
+      "commons": {
+        "search": [
+          { "q": "dog", "pl": "Piesek" }, { "q": "cat", "pl": "Kotek" }, { "q": "horse", "pl": "Konik" },
+          { "q": "cow", "pl": "Krówka" }, { "q": "rabbit", "pl": "Królik" }, { "q": "bear", "pl": "Miś" },
+          { "q": "elephant", "pl": "Słoń" }, { "q": "lion", "pl": "Lew" }, { "q": "owl", "pl": "Sowa" },
+          { "q": "bird", "pl": "Ptaszek" }, { "q": "butterfly", "pl": "Motyl" }, { "q": "turtle", "pl": "Żółw" },
+          { "q": "fish", "pl": "Rybka" }, { "q": "frog", "pl": "Żabka" }
+        ]
+      }
+    },
+    {
+      "id": "dinozaury", "name": "Dinozaury", "emoji": "🦕", "color": "#52b788",
+      "commons": {
+        "search": [
+          { "q": "dinosaur", "pl": "Dinozaur" }, { "q": "tyrannosaurus", "pl": "Tyranozaur" },
+          { "q": "triceratops", "pl": "Triceratops" }, { "q": "stegosaurus", "pl": "Stegozaur" },
+          { "q": "fossil life restoration", "pl": "Prehistoryczne zwierzę" }
+        ]
+      }
+    },
+    {
+      "id": "pojazdy", "name": "Pojazdy", "emoji": "🚗", "color": "#219ebc",
+      "commons": {
+        "search": [
+          { "q": "car", "pl": "Samochód" }, { "q": "truck", "pl": "Ciężarówka" }, { "q": "train", "pl": "Pociąg" },
+          { "q": "airplane", "pl": "Samolot" }, { "q": "ship", "pl": "Statek" }, { "q": "bicycle", "pl": "Rower" },
+          { "q": "tractor", "pl": "Traktor" }, { "q": "fire engine", "pl": "Straż pożarna" }
+        ]
+      }
+    },
+    {
+      "id": "kosmos", "name": "Kosmos", "emoji": "🚀", "color": "#3a86ff",
+      "commons": {
+        "categories": [{ "name": "Coloring pages of NASA", "pl": "Kosmos", "depth": 1 }],
+        "search": [{ "q": "rocket", "pl": "Rakieta" }, { "q": "astronaut", "pl": "Astronauta" }, { "q": "planet", "pl": "Planeta" }]
+      }
+    },
+    {
+      "id": "przyroda", "name": "Kwiaty i przyroda", "emoji": "🌸", "color": "#f15bb5",
+      "commons": {
+        "search": [
+          { "q": "flower", "pl": "Kwiatek" }, { "q": "tree", "pl": "Drzewo" }, { "q": "leaf", "pl": "Listek" },
+          { "q": "mushroom", "pl": "Grzybek" }, { "q": "fruit", "pl": "Owoce" }, { "q": "insect", "pl": "Owad" }
+        ]
+      }
+    },
+    {
+      "id": "litery", "name": "Literki i cyferki", "emoji": "🔤", "color": "#fb8500",
+      "commons": {
+        "categories": [{ "name": "Classic alphabet at coloring-pages-for-kids-boys-dotcom", "pl": "Literka", "depth": 0 }],
+        "search": [{ "q": "alphabet letter", "pl": "Literka" }, { "q": "number", "pl": "Cyferka" }]
+      }
+    },
+    {
+      "id": "flagi", "name": "Flagi", "emoji": "🏳️", "color": "#8e44ad",
+      "commons": {
+        "categories": [{ "name": "Coloring pages of national flags", "pl": "Flaga", "depth": 1 }]
+      }
+    },
+    {
+      "id": "swieta", "name": "Święta", "emoji": "🎄", "color": "#00a6a6",
+      "commons": {
+        "search": [
+          { "q": "christmas", "pl": "Boże Narodzenie" }, { "q": "easter egg", "pl": "Pisanka" },
+          { "q": "snowman", "pl": "Bałwanek" }, { "q": "halloween pumpkin", "pl": "Dynia" }
+        ]
+      }
+    },
+    {
+      "id": "rozne", "name": "Różne", "emoji": "🎨", "color": "#6a994e",
+      "commons": {
+        "categories": [{ "name": "Biodiversity Heritage Library: Color Our Collections", "pl": "Obrazek", "depth": 1 }],
+        "search": [{ "q": "house", "pl": "Domek" }, { "q": "castle", "pl": "Zamek" }, { "q": "mandala", "pl": "Mandala" }]
+      }
+    }
+  ],
+
+  "_webInfo": "Opcjonalne: zwykłe strony WWW z kolorowankami. Bot pobiera wskazane strony (z poszanowaniem robots.txt) i zbiera odnośniki do obrazków PNG/JPG. Dodawaj tylko strony, które pozwalają na takie wykorzystanie (sprawdź regulamin!).",
+  "web": [
+    {
+      "enabled": false,
+      "category": "zwierzeta",
+      "pages": ["https://example.org/kolorowanki/zwierzeta/"],
+      "linkPattern": "\\.(png|jpe?g|webp|gif)$",
+      "license": "wg regulaminu strony example.org"
+    }
+  ]
+}
