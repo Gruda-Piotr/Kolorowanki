@@ -32,12 +32,14 @@ Kolory i zaokrąglenia są zdefiniowane jako zmienne na początku `app/style.css
 
 | Ekran | Co robi |
 |---|---|
-| Start | Powitanie, wyszukiwarka, baner „Losuj”, kafelki kategorii, pasek „✨ Na dziś” (codziennie inne) |
+| Start | Powitanie, wyszukiwarka, baner „Losuj”, kafelki 26 kategorii |
 | Kategoria | Siatka dużych kart z miniaturami – stuknij, żeby zobaczyć |
 | Podgląd | **‹** wróć, **♥** ulubione, duży przycisk **🖨️ Drukuj** |
 | Dolny pasek | **Start** · **🎲** losowa kolorowanka · **Ulubione** |
 
-Drukowanie otwiera systemowe okno druku z samą kolorowanką dopasowaną do kartki A4.
+Drukowanie otwiera systemowe okno druku z samą kolorowanką – zawsze na **jednej** kartce
+(A4 i Letter), dopasowaną do pionowej strony; poziome obrazki są obracane, żeby wypełniły kartkę.
+Obrazek do druku ładuje się już przy otwarciu podglądu, więc Safari nie pyta o zgodę na drukowanie.
 Obejrzane kolorowanki są zapamiętywane – można je wydrukować także bez internetu.
 
 ## Bot
@@ -48,22 +50,37 @@ node bot/crawl.mjs --dry        # tylko pokaż, co by znalazł
 node bot/crawl.mjs --only=flagi,zwierzeta
 ```
 
-Wymaga tylko Node.js 18+ (bez instalowania paczek).
+Wymaga Node.js 18+ i `npm install` (biblioteka `sharp` do analizy obrazków).
 
 **Skąd bot bierze kolorowanki:**
 
-1. **Wikimedia Commons** – wyszukuje w drzewie kategorii „Coloring pages” i po słowach kluczowych.
-   Bierze **wyłącznie pliki na wolnych licencjach** (domena publiczna, CC0, CC BY, CC BY‑SA) i zapisuje
-   w katalogu autora i licencję (aplikacja wyświetla je pod obrazkiem). Odrzuca pliki zbyt małe,
-   o dziwnych proporcjach i ze słowami z listy `blockedWords`.
-2. **Wybrane strony WWW** (sekcja `web` w `sources.json`, domyślnie wyłączona) – bot pobiera
-   podane strony, sprawdza `robots.txt` i zbiera odnośniki do obrazków. Dopisuj tylko strony,
-   których regulamin pozwala na takie użycie – większość serwisów z kolorowankami zastrzega prawa autorskie.
-3. **Własne kolorowanki** z `app/pages` (lista w `bot/seed.json`).
+1. **Wikimedia Commons** – drzewo kategorii „Coloring pages” i wyszukiwanie po słowach kluczowych.
+   Tylko wolne licencje (domena publiczna, CC0, CC BY, CC BY‑SA); autor i licencja są zapisywane w katalogu.
+2. **Openverse** (openverse.org) – wyszukiwarka ponad 800 mln obrazków na licencjach Creative Commons
+   z wielu serwisów (Flickr, muzea, galerie). Bez klucza: limit 1000 zapytań dziennie.
+3. **Strony z kolorowankami** (sekcja `web` w `sources.json`) – bot przegląda stronę startową i podstrony,
+   zbiera obrazki, przypisuje je do kategorii po słowach kluczowych (`keywords` – po polsku i angielsku)
+   i zapisuje **link** do obrazka na stronie źródłowej (plików nie kopiuje). Respektuje `robots.txt`.
+   Obrazki z tych stron są chronione prawem autorskim – aplikacja jest do użytku domowego.
+   Pinterest jest pominięty: jego regulamin i `robots.txt` zabraniają automatycznego pobierania.
+   psipark.pl i colorconfetti.com blokują roboty w `robots.txt`, więc bot je omija.
+4. **Własne kolorowanki** z `app/pages` (lista w `bot/seed.json`).
 
-Bot jest „grzeczny”: jedno zapytanie naraz, przerwa między zapytaniami (`BOT_DELAY_MS`, domyślnie 1,5 s),
-ponawianie po błędzie 429/5xx, opisowy User‑Agent. Jeśli źródło chwilowo nie działa, bot **zachowuje
-poprzednią zawartość kategorii**, więc katalog nie znika.
+**Wyszukiwarki Google / Bing:** automatyczne pobieranie wyników Google jest zabronione regulaminem
+i blokowane, a oficjalne API wyszukiwania (Google Custom Search, Bing Search) nie są już dostępne
+dla nowych użytkowników. Openverse spełnia tę rolę dla obrazków na wolnych licencjach.
+
+**Tylko czarno‑białe:** każdy obrazek przechodzi przez filtr pikseli (`bot/lineart.mjs`).
+Odrzucane są zdjęcia, kolorowe rysunki, cieniowane szkice i czarne sylwetki – zostają kontury
+na białym tle. Progi są na początku pliku (`LIMITS`). Wyniki filtra trafiają do `bot/cache.json`,
+więc kolejne uruchomienia sprawdzają tylko nowe obrazki.
+
+Bot jest „grzeczny”: przerwy między zapytaniami do jednej domeny, ponawianie po błędzie 429/5xx,
+opisowy User‑Agent. Jeśli źródło chwilowo nie działa, bot **zachowuje poprzednią zawartość kategorii**.
+
+Opcje: `--only=dinozaury,ptaki`, `--no-web`, `--no-openverse`, `--web-only`, `--sites=swiat,really`,
+`--max-pages=5`, `--out=plik.json`, `--dry`.
+Na GitHubie: Actions → „Bot – aktualizacja katalogu” → Run workflow (pole z opcjami).
 
 ### Nowa kategoria
 
@@ -71,7 +88,9 @@ Dopisz w `bot/sources.json`:
 
 ```json
 {
-  "id": "konie", "name": "Konie", "emoji": "🐴", "color": "#a0522d",
+  "id": "konie", "name": "Konie", "emoji": "🐴", "priority": 3,
+  "keywords": ["kon", "konie", "konik", "horse", "pony", "kucyk"],
+  "openverse": ["horse coloring page"],
   "commons": {
     "search": [ { "q": "horse", "pl": "Konik" }, { "q": "pony", "pl": "Kucyk" } ],
     "categories": [ { "name": "Nazwa kategorii na Commons", "pl": "Konik", "depth": 1 } ]
@@ -79,7 +98,17 @@ Dopisz w `bot/sources.json`:
 }
 ```
 
-`q` – słowo do wyszukania (po angielsku, bo tak opisane są pliki na Commons), `pl` – podpis w aplikacji.
+`q` – słowo do wyszukania (po angielsku, bo tak opisane są pliki na Commons), `pl` – podpis w aplikacji,
+`keywords` – słowa (bez polskich znaków), po których bot rozpoznaje obrazki ze stron WWW,
+`priority` – kolejność dopasowania (1 = najpierw; święta mają 1, żeby „świąteczny renifer” trafił do Świąt, a nie do zwierząt).
+
+### Nowa strona z kolorowankami
+
+```json
+{ "name": "Nazwa", "start": ["https://example.pl/kolorowanki/"], "include": ["/kolorowanki"], "maxPages": 40 }
+```
+
+`include` – bot odwiedza tylko podstrony zaczynające się od tych ścieżek, `maxPages` – ile stron najwyżej.
 
 ## Uruchomienie lokalnie
 

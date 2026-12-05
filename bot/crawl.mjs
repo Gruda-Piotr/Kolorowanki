@@ -21,7 +21,8 @@ import path from 'node:path';
 import { measure, isLineArt } from './lineart.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CATALOG = path.join(ROOT, 'app', 'catalog.json');
+const OUT_ARG = process.argv.find((a) => a.startsWith('--out='));
+const CATALOG = OUT_ARG ? path.resolve(OUT_ARG.slice(6)) : path.join(ROOT, 'app', 'catalog.json');
 const CACHE = path.join(ROOT, 'bot', 'cache.json');
 const CATALOG_VERSION = 2;           // zmiana wersji = stary katalog nie jest używany ponownie
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
@@ -36,6 +37,8 @@ const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',
 const USE_COMMONS = !flag('--web-only');
 const USE_OPENVERSE = !flag('--no-openverse') && !flag('--web-only');
 const USE_WEB = !flag('--no-web');
+const SITES = (args.find((a) => a.startsWith('--sites=')) || '').slice(8).split(',').filter(Boolean);
+const MAX_PAGES = Number((args.find((a) => a.startsWith('--max-pages=')) || '').slice(12)) || 0;
 
 const FULL_W = 1280;
 const THUMB_W = 330;
@@ -296,7 +299,7 @@ async function robotsAllows(url) {
   return !d || (a && a.length >= d.length);
 }
 
-const SKIP_IMG = /logo|icon|avatar|gravatar|banner|baner|sprite|emoji|ads?[/_-]|reklam|button|social|facebook|pinterest|twitter|instagram|placeholder|loader|spinner|header|footer|cookie|flaga-pl|arrow|strzalk/i;
+const SKIP_IMG = /logo|icon|avatar|gravatar|banner|baner|sprite|emoji|[/_.-]ads?[/_.-]|reklam|button|social|facebook|pinterest|twitter|instagram|placeholder|loader|spinner|header|footer|cookie|flaga-pl|arrow|strzalk|kategori|categor|sub-cat|glowna|zmalujemy|thumbnail-default|no-image/i;
 const IMG_EXT = /\.(png|jpe?g|webp|gif)(\?.*)?$/i;
 
 function attrs(tag) {
@@ -346,7 +349,7 @@ async function fromWebsite(site, cats, cfg) {
   const include = site.include || [new URL(site.start[0]).pathname];
   let pages = 0;
 
-  while (queue.length && pages < (site.maxPages || 40)) {
+  while (queue.length && pages < (MAX_PAGES || site.maxPages || 40)) {
     const pageUrl = queue.shift().split('#')[0];
     if (seenPages.has(pageUrl)) continue;
     seenPages.add(pageUrl);
@@ -388,6 +391,7 @@ async function fromWebsite(site, cats, cfg) {
       seenImgs.add(full);
 
       const alt = decodeEntities(a.alt || a.title || '').trim();
+      if (/kategori|categor/i.test(alt)) continue;            // banery kategorii
       const file = decodeURIComponent(full.split('/').pop().split('?')[0]).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
       const text = `${alt} ${file} ${pageUrl.replace(origin, '')} ${pageTitle}`;
       if (blocked(text, cfg)) continue;
@@ -426,6 +430,7 @@ async function main() {
   if (USE_WEB) {
     for (const site of cfg.web || []) {
       if (site.enabled === false) continue;
+      if (SITES.length && !SITES.some((x) => site.name.toLowerCase().includes(x.toLowerCase()))) continue;
       log(`\n🌐 ${site.name}`);
       try {
         for (const it of await fromWebsite(site, byPriority, cfg)) {
@@ -458,7 +463,7 @@ async function main() {
     const push = (it) => {
       if (seen.has(it.id) || items.length >= cfg.maxPerCategory) return;
       seen.add(it.id);
-      const { checkUrl, referer, cat: _c, ...clean } = it;
+      const { checkUrl, referer, cat: _c, ...clean } = it;   // eslint-disable-line no-unused-vars
       items.push(clean);
     };
     for (const s of seed.filter((x) => x.category === cat.id)) {
