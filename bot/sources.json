@@ -150,7 +150,30 @@
     "kicia kocia",
     "mis uszatek",
     "reksio",
-    "bolek i lolek"
+    "bolek i lolek",
+    "dragon ball",
+    "goku",
+    "songoku",
+    "songohan",
+    "bulma",
+    "biedronka i czarny kot",
+    "czarny kot i biedronka",
+    "miraculous",
+    "asterix",
+    "obelix",
+    "clifford",
+    "gabi",
+    "koci domek",
+    "bing",
+    "sula",
+    "kot w butach",
+    "garfield",
+    "tom i jerry",
+    "scooby doo",
+    "pingwiny z madagaskaru",
+    "psi patrol",
+    "bluey",
+    "mario"
    ]
   },
   {
@@ -1224,11 +1247,12 @@
    "id": "flagi",
    "name": "Flagi",
    "emoji": "🏳️",
-   "priority": 4,
+   "priority": 1,
    "keywords": [
     "flag",
     "flaga",
-    "flagi"
+    "flagi",
+    "flag"
    ],
    "commons": {
     "categories": [
