@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '17 3 * * 1'   # w każdy poniedziałek ok. 4:17 czasu PL
   workflow_dispatch:
+    inputs:
+      args:
+        description: 'Dodatkowe opcje bota, np. --only=dinozaury lub --no-web'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -11,21 +16,24 @@ permissions:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Zainstaluj zależności (sharp – analiza obrazków)
+        run: npm ci --omit=dev || npm install --omit=dev
       - name: Uruchom bota
-        run: node bot/crawl.mjs
+        run: node bot/crawl.mjs $BOT_ARGS
         env:
-          BOT_USER_AGENT: KolorowankiBot/1.0 (+https://github.com/${{ github.repository }})
+          BOT_ARGS: ${{ inputs.args }}
+          BOT_USER_AGENT: KolorowankiBot/2.0 (+https://github.com/${{ github.repository }})
       - name: Zapisz nowy katalog
         run: |
-          if [ -z "$(git status --porcelain app/catalog.json)" ]; then echo "Bez zmian"; exit 0; fi
+          if [ -z "$(git status --porcelain app/catalog.json bot/cache.json)" ]; then echo "Bez zmian"; exit 0; fi
           git config user.name "kolorowanki-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/catalog.json
+          git add app/catalog.json bot/cache.json
           git commit -m "Bot: aktualizacja katalogu kolorowanek"
           git push

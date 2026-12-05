@@ -70,15 +70,6 @@
 
   const tintStyle = (c) => `--tint:${c.tint};--accent:${c.accent}`;
 
-  /** Ta sama „losowość” przez cały dzień – codziennie inne propozycje. */
-  function dailyPicks(n) {
-    const all = [...byId.values()];
-    let seed = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''));
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-    return all.slice(0, n);
-  }
-
   // ---------- Dane ----------
   async function loadCatalog() {
     const res = await fetch('catalog.json', { cache: 'no-cache' });
@@ -97,7 +88,7 @@
   // ---------- Elementy ----------
   function pictureCard(it) {
     return el('button', { class: 'card', 'aria-label': it.title, onclick: () => openPreview(it) },
-      el('div', { class: 'thumb' }, el('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async' })),
+      el('div', { class: 'thumb' }, el('img', { src: it.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' })),
       el('span', {}, it.title));
   }
 
@@ -135,8 +126,6 @@
             el('div', { class: 'banner-art' }, '🎁')),
           el('div', { class: 'section-head' }, el('h3', {}, 'Kategorie'), el('span', {}, `${cats.length}`)),
           el('div', { class: 'cats' }, ...cats.map(categoryTile)),
-          el('div', { class: 'section-head' }, el('h3', {}, '✨ Na dziś'), el('span', {}, 'nowe codziennie')),
-          el('div', { class: 'rail' }, ...dailyPicks(10).map(pictureCard)),
         );
         currentList = [...byId.values()];
         return;
@@ -219,6 +208,7 @@
     $('#preview-cat').textContent = c ? `${c.emoji || ''} ${c.name}` : '';
     previewImg.src = it.thumb;           // od razu coś pokaż…
     const big = new Image();             // …a potem wersję w dużej rozdzielczości
+    big.referrerPolicy = 'no-referrer';
     big.onload = () => { if (current === it) previewImg.src = it.full; };
     big.src = it.full;
     previewImg.alt = it.title;
@@ -226,6 +216,7 @@
     $('#preview-credit').textContent = it.source && it.source !== 'Kolorowanki'
       ? `Autor: ${it.author || 'nieznany'} · Licencja: ${it.license || '—'} · ${it.source}`
       : '';
+    preparePrint(it);
     updateFavBtn();
     if (!preview.open) preview.showModal();
   }
@@ -244,19 +235,36 @@
   }
 
   // ---------- Drukowanie ----------
-  async function printCurrent() {
+  // Obrazek do druku ładujemy już przy otwarciu podglądu, a window.print() wołamy od razu
+  // po stuknięciu – wtedy Safari nie pyta „czy pozwolić tej stronie drukować”.
+  const btnPrint = $('#btn-print');
+  const printArea = $('#print-area');
+  let printReady = false;
+
+  function setPrintReady(ready) {
+    printReady = ready;
+    btnPrint.classList.toggle('loading', !ready);
+  }
+
+  function preparePrint(it) {
+    setPrintReady(false);
+    printImg.onload = () => {
+      if (current !== it) return;
+      // poziomy obrazek obracamy, żeby wypełnił pionową kartkę
+      printArea.classList.toggle('landscape', printImg.naturalWidth > printImg.naturalHeight * 1.1);
+      setPrintReady(true);
+    };
+    printImg.onerror = () => {
+      if (current !== it) return;
+      if (printImg.src !== new URL(it.thumb, location.href).href) printImg.src = it.thumb;   // awaryjnie miniaturka
+      else toast('😕 Nie udało się pobrać obrazka');
+    };
+    printImg.src = it.full;
+  }
+
+  function printCurrent() {
     if (!current) return;
-    toast('🖨️ Przygotowuję…');
-    printImg.src = current.full;
-    try {
-      if (!printImg.complete) {
-        await new Promise((ok, err) => { printImg.onload = ok; printImg.onerror = err; });
-      }
-      await printImg.decode?.().catch(() => {});
-    } catch {
-      toast('😕 Nie udało się pobrać obrazka');
-      return;
-    }
+    if (!printReady) { toast('⏳ Chwileczkę, obrazek się ładuje…'); return; }
     window.print();
   }
 

@@ -2,82 +2,124 @@
 /**
  * Bot kolorowanek: przeszukuje internet i buduje katalog app/catalog.json.
  *
- * Źródła:
- *  1. Wikimedia Commons (domyślne) – tylko pliki na wolnych licencjach (domena publiczna, CC0, CC BY, CC BY-SA),
- *     z autorem i licencją zapisanymi w katalogu.
- *  2. Wybrane strony WWW (opcjonalne, sekcja "web" w sources.json) – z poszanowaniem robots.txt.
- *  3. Własne kolorowanki z app/pages (seed.json) – zawsze dostępne, także offline.
+ * Źródła (bot/sources.json):
+ *  1. Wikimedia Commons – pliki na wolnych licencjach, z autorem i licencją.
+ *  2. Openverse – wyszukiwarka ponad 800 mln obrazków na licencjach Creative Commons (Flickr, muzea, …).
+ *  3. Strony WWW z kolorowankami – przegląda wskazane strony (z poszanowaniem robots.txt)
+ *     i zapisuje LINKI do obrazków, przypisując je do kategorii po słowach kluczowych.
+ *  4. Własne kolorowanki z app/pages (bot/seed.json).
  *
- * Uruchomienie:  node bot/crawl.mjs [--dry] [--only=zwierzeta,flagi]
- * Wymaga Node 18+ (wbudowany fetch). Bez zależności.
+ * Każdy obrazek przechodzi przez filtr pikseli (bot/lineart.mjs): zostają tylko czarno-białe
+ * kolorowanki i rysunki konturowe. Wyniki filtra są zapamiętywane w bot/cache.json.
+ *
+ * Uruchomienie:  node bot/crawl.mjs [--dry] [--only=dinozaury,flagi] [--no-web] [--no-openverse] [--web-only]
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { measure, isLineArt } from './lineart.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = path.join(ROOT, 'app');
-const CATALOG = path.join(APP, 'catalog.json');
+const CATALOG = path.join(ROOT, 'app', 'catalog.json');
+const CACHE = path.join(ROOT, 'bot', 'cache.json');
+const CATALOG_VERSION = 2;           // zmiana wersji = stary katalog nie jest używany ponownie
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+const OPENVERSE_API = 'https://api.openverse.org/v1/images/';
 const UA = process.env.BOT_USER_AGENT
-  || 'KolorowankiBot/1.0 (non-commercial coloring-page app for kids; respects robots.txt)';
+  || 'KolorowankiBot/2.0 (non-commercial coloring-page app for kids; respects robots.txt)';
 
 const args = process.argv.slice(2);
-const DRY = args.includes('--dry');
+const flag = (f) => args.includes(f);
+const DRY = flag('--dry');
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const USE_COMMONS = !flag('--web-only');
+const USE_OPENVERSE = !flag('--no-openverse') && !flag('--web-only');
+const USE_WEB = !flag('--no-web');
 
-const FULL_W = 1280;   // szerokość do druku
-const THUMB_W = 330;   // szerokość miniaturki
-const DELAY_MS = Number(process.env.BOT_DELAY_MS || 1500);
+const FULL_W = 1280;
+const THUMB_W = 330;
+const API_DELAY = Number(process.env.BOT_DELAY_MS || 1500);   // przerwa między zapytaniami do API
+const HOST_DELAY = Number(process.env.BOT_HOST_DELAY_MS || 700); // przerwa między plikami z jednej domeny
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hash = (s) => createHash('sha1').update(s).digest('hex').slice(0, 12);
 const log = (...a) => console.log(...a);
+const norm = (s = '') => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
 
-// ---------------------------------------------------------------- HTTP z ponawianiem
-let lastRequest = 0;
-async function politeFetch(url, opts = {}, attempt = 1) {
-  const wait = lastRequest + DELAY_MS - Date.now();
+// ================================================================ HTTP (grzecznie, z ponawianiem)
+const lastByHost = new Map();
+async function politeFetch(url, opts = {}, { delay = HOST_DELAY, attempt = 1 } = {}) {
+  const host = new URL(url).host;
+  const wait = (lastByHost.get(host) || 0) + delay - Date.now();
   if (wait > 0) await sleep(wait);
-  lastRequest = Date.now();
+  lastByHost.set(host, Date.now());
   let res;
   try {
-    res = await fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) } });
+    res = await fetch(url, {
+      redirect: 'follow', signal: AbortSignal.timeout(30000), ...opts,
+      headers: { 'User-Agent': UA, ...(opts.headers || {}) },
+    });
   } catch (e) {
-    if (attempt >= 5) throw e;
-    await sleep(2000 * 2 ** attempt);
-    return politeFetch(url, opts, attempt + 1);
+    if (attempt >= 3) throw e;
+    await sleep(2000 * attempt);
+    return politeFetch(url, opts, { delay, attempt: attempt + 1 });
   }
-  if ((res.status === 429 || res.status >= 500) && attempt < 6) {
+  if ((res.status === 429 || res.status === 503 || res.status === 502) && attempt < 6) {
     const ra = Number(res.headers.get('retry-after')) || 0;
-    const backoff = Math.max(ra * 1000, 5000 * 2 ** (attempt - 1));
-    log(`   … ${res.status}, czekam ${Math.round(backoff / 1000)} s`);
+    if (ra > 600) return res;                         // dzienny limit – nie czekamy godzinami
+    const backoff = Math.max(ra * 1000, 4000 * 2 ** (attempt - 1));
+    log(`   … ${res.status} ${host}, czekam ${Math.round(backoff / 1000)} s`);
     await sleep(backoff);
-    return politeFetch(url, opts, attempt + 1);
+    return politeFetch(url, opts, { delay, attempt: attempt + 1 });
   }
   return res;
 }
 
-async function commons(params) {
-  const qs = new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params });
-  const res = await politeFetch(`${COMMONS_API}?${qs}`);
-  if (!res.ok) throw new Error(`Commons HTTP ${res.status}`);
-  const json = await res.json();
-  if (json.error) throw new Error(`Commons: ${json.error.code} ${json.error.info}`);
-  return json;
+async function getJson(url) {
+  const res = await politeFetch(url, {}, { delay: API_DELAY });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
 }
 
-// ---------------------------------------------------------------- Commons
+// ================================================================ Filtr czarno-biały (+ pamięć)
+let cache = {};
+let cacheDirty = 0;
+const stats = { checked: 0, cached: 0, ok: 0, rejected: 0, failed: 0 };
+
+/** true = czarno-biała kolorowanka, false = odrzucona, null = nie udało się pobrać */
+async function checkLineArt(item) {
+  const key = item.checkUrl || item.thumb;
+  if (key in cache) { stats.cached++; return cache[key]; }
+  try {
+    const res = await politeFetch(key, { headers: item.referer ? { Referer: item.referer } : {} });
+    if (!res.ok) { stats.failed++; return null; }
+    const type = res.headers.get('content-type') || '';
+    if (!/image\//.test(type)) { stats.failed++; cache[key] = false; return false; }
+    const m = await measure(Buffer.from(await res.arrayBuffer()));
+    const ok = isLineArt(m);
+    cache[key] = ok;
+    cacheDirty++;
+    stats.checked++;
+    ok ? stats.ok++ : stats.rejected++;
+    return ok;
+  } catch {
+    stats.failed++;
+    return null;
+  }
+}
+
+// ================================================================ Wikimedia Commons
 const IMAGE_PROPS = {
   prop: 'imageinfo|categories',
   iiprop: 'url|mime|size|sha1|extmetadata',
   iiurlwidth: String(FULL_W),
-  iiextmetadatafilter: 'LicenseShortName|Artist|ObjectName',
+  iiextmetadatafilter: 'LicenseShortName|Artist',
   cllimit: 'max',
 };
-const COLORING_RE = /colou?ring|line ?art|outline|malbuch|kolorowan|coloriage|colorear|color our collections/i;
-const OK_MIME = new Set(['image/png', 'image/jpeg', 'image/svg+xml', 'image/gif', 'image/webp', 'application/pdf']);
+const COLORING_RE = /colou?ring|line ?art|lineart|outline|malbuch|kolorowan|coloriage|colorear|color our collections|black and white|line drawing/i;
+const OK_MIME = new Set(['image/png', 'image/jpeg', 'image/svg+xml', 'image/gif', 'image/webp']);
 
 function stripHtml(s = '') {
   return s.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
@@ -85,52 +127,46 @@ function stripHtml(s = '') {
 }
 
 function licenseOk(lic, cfg) {
-  const l = (lic || '').toLowerCase();
-  return !!l && cfg.allowedLicenses.some((a) => l.startsWith(a) || l === a);
+  const l = (lic || '').toLowerCase().trim();
+  return !!l && cfg.allowedLicenses.some((a) => l === a || l.startsWith(`${a} `) || l.startsWith(`${a}-`) || l.startsWith(a));
 }
 
-function thumbFrom(fullUrl) {
-  // .../thumb/a/ab/Plik.png/1280px-Plik.png  ->  .../330px-Plik.png
-  return fullUrl.includes(`/${FULL_W}px-`) ? fullUrl.replace(`/${FULL_W}px-`, `/${THUMB_W}px-`) : fullUrl;
+function blocked(text, cfg) {
+  const t = text.toLowerCase();
+  return cfg.blockedWords.some((w) => t.includes(w));
 }
 
-/** Zamienia stronę z API Commons na pozycję katalogu (albo null, jeśli się nie nadaje). */
-function toItem(page, plTitle, cfg, { requireColoringHint, titleMode }) {
+function commons(params) {
+  const qs = new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params });
+  return getJson(`${COMMONS_API}?${qs}`).then((j) => {
+    if (j.error) throw new Error(`Commons: ${j.error.code}`);
+    return j;
+  });
+}
+
+function commonsItem(page, plTitle, cfg, { requireHint, prefix }) {
   const ii = page.imageinfo?.[0];
   if (!ii || !OK_MIME.has(ii.mime)) return null;
-  if (Math.max(ii.width, ii.height) < 400) return null;              // za małe do druku
+  if (Math.max(ii.width, ii.height) < 400) return null;
   const ratio = ii.width / ii.height;
-  if (ratio > 2.2 || ratio < 0.33) return null;                       // dziwne proporcje (paski, banery)
-
-  const meta = ii.extmetadata || {};
-  const license = stripHtml(meta.LicenseShortName?.value);
+  if (ratio > 2.2 || ratio < 0.33) return null;
+  const license = stripHtml(ii.extmetadata?.LicenseShortName?.value);
   if (!licenseOk(license, cfg)) return null;
-
   const cats = (page.categories || []).map((c) => c.title).join(' | ');
-  const text = `${page.title} ${cats}`.toLowerCase();
-  if (cfg.blockedWords.some((w) => text.includes(w))) return null;
-  if (requireColoringHint && !COLORING_RE.test(`${page.title} ${cats}`)) return null;
+  if (blocked(`${page.title} ${cats}`, cfg)) return null;
+  if (requireHint && !COLORING_RE.test(`${page.title} ${cats}`)) return null;
 
-  const full = (ii.thumburl || ii.url).split('?')[0];          // bez parametrów śledzących
+  const full = (ii.thumburl || ii.url).split('?')[0];
   const name = page.title.replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '')
     .replace(/\s*\([^)]*colou?r[^)]*\)/gi, '').replace(/[_-]+/g, ' ').trim();
+  const thumb = full.includes(`/${FULL_W}px-`) ? full.replace(`/${FULL_W}px-`, `/${THUMB_W}px-`) : full;
   return {
     id: `c-${ii.sha1 ? ii.sha1.slice(0, 12) : hash(page.title)}`,
-    title: titleMode === 'prefix' ? `${plTitle}: ${name}` : (plTitle || name),
-    thumb: thumbFrom(full),
-    full,
-    page: ii.descriptionurl,
-    license,
-    author: stripHtml(meta.Artist?.value).slice(0, 120) || undefined,
+    title: prefix ? `${plTitle}: ${name}` : (plTitle || name),
+    thumb, full, page: ii.descriptionurl, license,
+    author: stripHtml(ii.extmetadata?.Artist?.value).slice(0, 120) || undefined,
     source: 'Wikimedia Commons',
   };
-}
-
-async function commonsSearch(query, limit) {
-  const json = await commons({
-    action: 'query', generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: String(limit), ...IMAGE_PROPS,
-  });
-  return json.query?.pages || [];
 }
 
 async function commonsCategory(name, depth, limit, seen = new Set()) {
@@ -139,14 +175,10 @@ async function commonsCategory(name, depth, limit, seen = new Set()) {
   const pages = [];
   let cont = {};
   do {
-    const json = await commons({
-      action: 'query', generator: 'categorymembers', gcmtitle: `Category:${name}`, gcmtype: 'file',
-      gcmlimit: '50', ...IMAGE_PROPS, ...cont,
-    });
-    pages.push(...(json.query?.pages || []));
-    cont = json.continue || null;
+    const j = await commons({ action: 'query', generator: 'categorymembers', gcmtitle: `Category:${name}`, gcmtype: 'file', gcmlimit: '50', ...IMAGE_PROPS, ...cont });
+    pages.push(...(j.query?.pages || []));
+    cont = j.continue || null;
   } while (cont && pages.length < limit);
-
   if (depth > 0 && pages.length < limit) {
     const subs = await commons({ action: 'query', list: 'categorymembers', cmtitle: `Category:${name}`, cmtype: 'subcat', cmlimit: '50' });
     for (const s of subs.query?.categorymembers || []) {
@@ -157,133 +189,323 @@ async function commonsCategory(name, depth, limit, seen = new Set()) {
   return pages.slice(0, limit);
 }
 
-async function crawlCommons(cat, cfg) {
-  const items = [];
-  const src = cat.commons || {};
-  const add = (pages, pl, opts) => {
-    for (const p of pages) {
-      const it = toItem(p, pl, cfg, opts);
-      if (it) items.push(it);
-    }
-  };
-
-  for (const c of src.categories || []) {
-    try {
-      const pages = await commonsCategory(c.name, c.depth ?? 0, cfg.maxPerCategory);
-      add(pages, c.pl, { requireColoringHint: false, titleMode: 'prefix' });
-      log(`   kategoria „${c.name}”: ${pages.length} plików`);
-    } catch (e) { log(`   ⚠️ kategoria „${c.name}”: ${e.message}`); items.errors = true; }
-  }
-
-  for (const s of src.search || []) {
-    try {
-      // 1) dokładnie: tylko z drzewa „Coloring pages”, 2) szerzej: wszystko z podpowiedzią „coloring/line art”.
-      const precise = await commonsSearch(`incategory:"Coloring pages" ${s.q}`, cfg.perQueryLimit);
-      add(precise, s.pl, { requireColoringHint: false });
-      const broad = await commonsSearch(`${s.q} coloring page filetype:bitmap|drawing`, cfg.perQueryLimit);
-      add(broad, s.pl, { requireColoringHint: true });
-      log(`   szukaj „${s.q}”: ${precise.length} + ${broad.length} wyników`);
-    } catch (e) { log(`   ⚠️ szukaj „${s.q}”: ${e.message}`); items.errors = true; }
-  }
-  return items;
+async function commonsSearch(query, limit) {
+  const j = await commons({ action: 'query', generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: String(limit), ...IMAGE_PROPS });
+  return j.query?.pages || [];
 }
 
-// ---------------------------------------------------------------- Strony WWW (opcjonalne)
+async function fromCommons(cat, cfg) {
+  const out = [];
+  let errors = false;
+  const src = cat.commons || {};
+  const add = (pages, pl, opts) => pages.forEach((p) => { const it = commonsItem(p, pl, cfg, opts); if (it) out.push(it); });
+  for (const c of src.categories || []) {
+    try {
+      const pages = await commonsCategory(c.name, c.depth ?? 0, cfg.maxCandidatesPerCategory);
+      add(pages, c.pl, { requireHint: false, prefix: true });
+      log(`   Commons kategoria „${c.name}”: ${pages.length}`);
+    } catch (e) { errors = true; log(`   ⚠️ Commons „${c.name}”: ${e.message}`); }
+  }
+  for (const s of src.search || []) {
+    try {
+      const precise = await commonsSearch(`incategory:"Coloring pages" ${s.q}`, cfg.perQueryLimit);
+      add(precise, s.pl, { requireHint: false });
+      const broad = await commonsSearch(`${s.q} coloring page filetype:bitmap|drawing`, cfg.perQueryLimit);
+      add(broad, s.pl, { requireHint: true });
+      const line = await commonsSearch(`${s.q} line art black and white filetype:bitmap|drawing`, Math.ceil(cfg.perQueryLimit / 2));
+      add(line, s.pl, { requireHint: true });
+      log(`   Commons „${s.q}”: ${precise.length} + ${broad.length} + ${line.length}`);
+    } catch (e) { errors = true; log(`   ⚠️ Commons „${s.q}”: ${e.message}`); }
+  }
+  return { items: out, errors };
+}
+
+// ================================================================ Openverse
+let openverseBlocked = false;
+async function fromOpenverse(cat, cfg) {
+  const out = [];
+  if (openverseBlocked) return { items: out, errors: true };
+  for (const q of cat.openverse || []) {
+    try {
+      const qs = new URLSearchParams({ q, page_size: '20', mature: 'false' });
+      const res = await politeFetch(`${OPENVERSE_API}?${qs}`, {}, { delay: API_DELAY });
+      if (res.status === 429) { openverseBlocked = true; log('   ⚠️ Openverse: dzienny limit wyczerpany'); return { items: out, errors: true }; }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const j = await res.json();
+      let n = 0;
+      for (const r of j.results || []) {
+        const text = `${r.title} ${(r.tags || []).map((t) => t.name).join(' ')}`;
+        if (blocked(text, cfg)) continue;
+        if (!COLORING_RE.test(text) && !/drawing|sketch|illustration|ink/i.test(text)) continue;
+        const license = `${r.license}${r.license_version ? ` ${r.license_version}` : ''}`.toLowerCase();
+        if (!licenseOk(r.license, cfg)) continue;
+        if (r.width && r.height && (r.width / r.height > 2.2 || r.width / r.height < 0.33)) continue;
+        // Flickr: mniejsza wersja jako miniaturka
+        const flickrThumb = /staticflickr\.com/.test(r.url) ? r.url.replace(/_[bkhoc]\.(jpg|png)$/i, '_n.$1') : null;
+        out.push({
+          id: `o-${r.id.slice(0, 12)}`,
+          title: (r.title || q).replace(/colou?ring (page|sheet|book)s?/ig, '').replace(/\s+/g, ' ').trim().slice(0, 60) || q,
+          thumb: flickrThumb && flickrThumb !== r.url ? flickrThumb : r.thumbnail,
+          full: r.url,
+          checkUrl: flickrThumb && flickrThumb !== r.url ? flickrThumb : r.thumbnail,
+          page: r.foreign_landing_url,
+          license: `CC ${license.toUpperCase()}`.replace('CC PDM', 'Public domain').replace('CC CC0', 'CC0'),
+          author: r.creator || undefined,
+          source: `Openverse / ${r.source}`,
+        });
+        n++;
+      }
+      log(`   Openverse „${q}”: ${(j.results || []).length} → ${n}`);
+    } catch (e) { log(`   ⚠️ Openverse „${q}”: ${e.message}`); }
+  }
+  return { items: out, errors: false };
+}
+
+// ================================================================ Strony WWW
 const robotsCache = new Map();
 async function robotsAllows(url) {
   const u = new URL(url);
   if (!robotsCache.has(u.origin)) {
-    let rules = [];
+    const rules = { disallow: [], allow: [] };
     try {
       const res = await politeFetch(`${u.origin}/robots.txt`);
       if (res.ok) {
-        let applies = false;
+        let applies = false, groupHadRule = false;
         for (const raw of (await res.text()).split('\n')) {
           const line = raw.replace(/#.*/, '').trim();
-          const [k, ...rest] = line.split(':');
-          const v = rest.join(':').trim();
-          if (/^user-agent$/i.test(k)) applies = v === '*' || /kolorowanki/i.test(v);
-          else if (applies && /^disallow$/i.test(k) && v) rules.push(v);
+          const i = line.indexOf(':');
+          if (i < 0) continue;
+          const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
+          if (k === 'user-agent') {
+            if (groupHadRule) { applies = false; groupHadRule = false; }
+            applies = applies || v === '*' || /kolorowanki/i.test(v);
+          } else if (k === 'disallow' || k === 'allow') {
+            groupHadRule = true;
+            if (applies && v) rules[k].push(v);
+          }
         }
       }
     } catch { /* brak robots.txt = wolno */ }
     robotsCache.set(u.origin, rules);
   }
-  return !robotsCache.get(u.origin).some((r) => u.pathname.startsWith(r));
+  const { disallow, allow } = robotsCache.get(u.origin);
+  const p = u.pathname + u.search;
+  const match = (r) => p.startsWith(r.replace(/\*.*$/, '').replace(/\$$/, ''));
+  const d = disallow.filter(match).sort((a, b) => b.length - a.length)[0];
+  const a = allow.filter(match).sort((x, y) => y.length - x.length)[0];
+  return !d || (a && a.length >= d.length);
 }
 
-async function crawlWeb(entry) {
-  const items = [];
-  const re = new RegExp(entry.linkPattern || '\\.(png|jpe?g)$', 'i');
-  for (const pageUrl of entry.pages || []) {
-    try {
-      if (!await robotsAllows(pageUrl)) { log(`   ⛔ robots.txt nie pozwala: ${pageUrl}`); continue; }
-      const res = await politeFetch(pageUrl);
-      if (!res.ok) { log(`   ⚠️ ${pageUrl}: HTTP ${res.status}`); continue; }
-      const html = await res.text();
-      const links = new Set();
-      for (const m of html.matchAll(/(?:href|src|data-src)\s*=\s*["']([^"']+)["']/gi)) {
-        try {
-          const abs = new URL(m[1], pageUrl).href;
-          if (re.test(new URL(abs).pathname)) links.add(abs);
-        } catch { /* zły URL */ }
-      }
-      for (const link of links) {
-        const name = decodeURIComponent(link.split('/').pop()).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
-        items.push({
-          id: `w-${hash(link)}`, title: name.slice(0, 60), thumb: link, full: link, page: pageUrl,
-          license: entry.license || 'zobacz stronę źródłową', source: new URL(pageUrl).hostname,
-        });
-      }
-      log(`   ${pageUrl}: ${links.size} obrazków`);
-    } catch (e) { log(`   ⚠️ ${pageUrl}: ${e.message}`); }
+const SKIP_IMG = /logo|icon|avatar|gravatar|banner|baner|sprite|emoji|ads?[/_-]|reklam|button|social|facebook|pinterest|twitter|instagram|placeholder|loader|spinner|header|footer|cookie|flaga-pl|arrow|strzalk/i;
+const IMG_EXT = /\.(png|jpe?g|webp|gif)(\?.*)?$/i;
+
+function attrs(tag) {
+  const o = {};
+  for (const m of tag.matchAll(/([a-zA-Z_:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) o[m[1].toLowerCase()] = m[3] ?? m[4];
+  return o;
+}
+
+function biggestFromSrcset(srcset) {
+  let best = null, bestW = 0;
+  for (const part of srcset.split(',')) {
+    const [u, d] = part.trim().split(/\s+/);
+    const w = parseInt(d, 10) || 1;
+    if (u && w >= bestW) { best = u; bestW = w; }
   }
-  return items;
+  return best;
 }
 
-// ---------------------------------------------------------------- Główna część
+function decodeEntities(s = '') {
+  return s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&#8211;/g, '–')
+    .replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
+}
+
+/** Przypisuje obrazek do kategorii po słowach kluczowych. */
+function classify(text, cats) {
+  const t = ` ${norm(text)} `;
+  for (const c of cats) {
+    for (const kw of c.keywords || []) {
+      const k = norm(kw);
+      if (!k) continue;
+      // krótkie słowa – całe wyrazy (np. „car”, „kot”), dłuższe – początek wyrazu (np. „kwiat” → „kwiatek”)
+      const ok = k.length <= 4
+        ? new RegExp(` ${k}(s|y|i|e|a)? `).test(t)
+        : t.includes(` ${k}`);
+      if (ok) return c.id;
+    }
+  }
+  return null;
+}
+
+async function fromWebsite(site, cats, cfg) {
+  const out = [];
+  const queue = [...site.start];
+  const seenPages = new Set();
+  const seenImgs = new Set();
+  const origin = new URL(site.start[0]).origin;
+  const include = site.include || [new URL(site.start[0]).pathname];
+  let pages = 0;
+
+  while (queue.length && pages < (site.maxPages || 40)) {
+    const pageUrl = queue.shift().split('#')[0];
+    if (seenPages.has(pageUrl)) continue;
+    seenPages.add(pageUrl);
+    if (!await robotsAllows(pageUrl)) { log(`   ⛔ robots.txt: ${pageUrl}`); continue; }
+    let html;
+    try {
+      const res = await politeFetch(pageUrl, { headers: { Accept: 'text/html' } }, { delay: 1500 });
+      if (!res.ok || !/html/.test(res.headers.get('content-type') || '')) continue;
+      html = await res.text();
+    } catch { continue; }
+    pages++;
+    const pageTitle = decodeEntities((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
+
+    // podstrony do odwiedzenia
+    for (const m of html.matchAll(/<a\s[^>]*href\s*=\s*["']([^"'#]+)["']/gi)) {
+      try {
+        const u = new URL(decodeEntities(m[1]), pageUrl);
+        if (u.origin !== origin || IMG_EXT.test(u.pathname)) continue;
+        if (!include.some((p) => u.pathname.startsWith(p))) continue;
+        if (/\/(tag|author|wp-admin|wp-login|feed|comment|szukaj|search|koszyk|cart|account|privacy|polityka|regulamin|kontakt|contact)/i.test(u.pathname)) continue;
+        if (!seenPages.has(u.href)) queue.push(u.href);
+      } catch { /* zły adres */ }
+    }
+
+    // obrazki
+    for (const m of html.matchAll(/<img\s[^>]*>/gi)) {
+      const a = attrs(m[0]);
+      let src = a['data-lazy-src'] || a['data-src'] || a['data-original'] || a.src;
+      const set = a['data-lazy-srcset'] || a['data-srcset'] || a.srcset;
+      if (set) src = biggestFromSrcset(decodeEntities(set)) || src;
+      if (!src || src.startsWith('data:')) continue;
+      let abs;
+      try { abs = new URL(decodeEntities(src), pageUrl).href; } catch { continue; }
+      if (!IMG_EXT.test(new URL(abs).pathname) || SKIP_IMG.test(abs)) continue;
+      const w = parseInt(a.width, 10), h = parseInt(a.height, 10);
+      if ((w && w < 120) || (h && h < 120)) continue;
+      const full = abs.replace(/-\d{2,4}x\d{2,4}(\.(png|jpe?g|webp|gif))/i, '$1');  // WordPress: pełny rozmiar
+      if (seenImgs.has(full)) continue;
+      seenImgs.add(full);
+
+      const alt = decodeEntities(a.alt || a.title || '').trim();
+      const file = decodeURIComponent(full.split('/').pop().split('?')[0]).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
+      const text = `${alt} ${file} ${pageUrl.replace(origin, '')} ${pageTitle}`;
+      if (blocked(text, cfg)) continue;
+      const cat = classify(`${alt} ${file}`, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
+      const title = (alt || file).replace(/kolorowank[aiy]?( do druku)?|colou?ring (page|sheet)s?|printable|free|do druku|dla dzieci|for kids/gi, '')
+        .replace(/\s+/g, ' ').replace(/^[\s\-–:]+|[\s\-–:]+$/g, '').slice(0, 50);
+      out.push({
+        id: `w-${hash(full)}`, cat,
+        title: title ? title[0].toUpperCase() + title.slice(1) : 'Kolorowanka',
+        thumb: abs, full, checkUrl: abs, referer: pageUrl, page: pageUrl,
+        license: `© ${new URL(pageUrl).hostname.replace(/^www\./, '')} – do użytku domowego`,
+        source: site.name,
+      });
+    }
+  }
+  log(`   ${site.name}: ${pages} stron, ${out.length} obrazków-kandydatów`);
+  return out;
+}
+
+// ================================================================ Główna część
 async function main() {
   const cfg = JSON.parse(await readFile(path.join(ROOT, 'bot', 'sources.json'), 'utf8'));
   const seed = JSON.parse(await readFile(path.join(ROOT, 'bot', 'seed.json'), 'utf8'));
+  try { cache = JSON.parse(await readFile(CACHE, 'utf8')); } catch { cache = {}; }
   let old = { categories: [] };
   try { old = JSON.parse(await readFile(CATALOG, 'utf8')); } catch { /* pierwszy raz */ }
-  const oldById = new Map(old.categories.map((c) => [c.id, c]));
+  const oldById = new Map(old.version === CATALOG_VERSION ? old.categories.map((c) => [c.id, c]) : []);
 
-  const seen = new Set();   // ta sama kolorowanka nie trafi do dwóch kategorii
+  const cats = cfg.categories;
+  const byPriority = [...cats].sort((a, b) => (a.priority ?? 5) - (b.priority ?? 5));
+  const candidates = new Map(cats.map((c) => [c.id, []]));
+  const hadErrors = new Set();
+  const active = (id) => !ONLY.length || ONLY.includes(id);
+
+  // 1) strony WWW – najpierw, bo obrazki trafiają do różnych kategorii
+  if (USE_WEB) {
+    for (const site of cfg.web || []) {
+      if (site.enabled === false) continue;
+      log(`\n🌐 ${site.name}`);
+      try {
+        for (const it of await fromWebsite(site, byPriority, cfg)) {
+          if (active(it.cat) && candidates.has(it.cat)) candidates.get(it.cat).push(it);
+        }
+      } catch (e) { log(`   ⚠️ ${site.name}: ${e.message}`); }
+    }
+  }
+
+  // 2) Commons i Openverse – per kategoria
+  for (const cat of cats) {
+    if (!active(cat.id)) continue;
+    log(`\n${cat.emoji} ${cat.name}`);
+    if (USE_COMMONS) {
+      const r = await fromCommons(cat, cfg);
+      candidates.get(cat.id).push(...r.items);
+      if (r.errors) hadErrors.add(cat.id);
+    }
+    if (USE_OPENVERSE) {
+      const r = await fromOpenverse(cat, cfg);
+      candidates.get(cat.id).push(...r.items);
+    }
+  }
+
+  // 3) filtr czarno-biały i składanie katalogu
+  const seen = new Set();
   const out = [];
-
-  for (const cat of cfg.categories) {
+  for (const cat of cats) {
     const items = [];
-    const push = (it) => { if (!seen.has(it.id)) { seen.add(it.id); items.push(it); } };
-
+    const push = (it) => {
+      if (seen.has(it.id) || items.length >= cfg.maxPerCategory) return;
+      seen.add(it.id);
+      const { checkUrl, referer, cat: _c, ...clean } = it;
+      items.push(clean);
+    };
     for (const s of seed.filter((x) => x.category === cat.id)) {
       push({ id: `s-${path.basename(s.file, path.extname(s.file))}`, title: s.title, thumb: s.file, full: s.file, license: 'własne', source: 'Kolorowanki' });
     }
 
-    const skip = ONLY.length && !ONLY.includes(cat.id);
-    let errors = false;
-    if (!skip) {
-      log(`\n${cat.emoji} ${cat.name}`);
-      const found = await crawlCommons(cat, cfg);
-      errors ||= !!found.errors;
-      for (const w of cfg.web || []) if (w.enabled && w.category === cat.id) found.push(...await crawlWeb(w));
-      for (const it of found) { if (items.length >= cfg.maxPerCategory) break; push(it); }
+    if (active(cat.id)) {
+      // na zmianę z różnych źródeł, żeby żadne nie zdominowało kategorii
+      const groups = new Map();
+      for (const it of candidates.get(cat.id)) {
+        if (seen.has(it.id)) continue;
+        const g = it.source.split(' /')[0];
+        if (!groups.has(g)) groups.set(g, []);
+        if (!groups.get(g).some((x) => x.id === it.id)) groups.get(g).push(it);
+      }
+      const lists = [...groups.values()];
+      const mixed = [];
+      for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) mixed.push(l[i]);
+
+      let checked = 0;
+      for (const it of mixed.slice(0, cfg.maxCandidatesPerCategory)) {
+        if (items.length >= cfg.maxPerCategory) break;
+        if (seen.has(it.id)) continue;
+        const ok = await checkLineArt(it);
+        checked++;
+        if (ok) push(it);
+        if (cacheDirty >= 50 && !DRY) { await writeFile(CACHE, JSON.stringify(cache)); cacheDirty = 0; }
+      }
+      log(`${cat.emoji} ${cat.name}: ${mixed.length} kandydatów, sprawdzono ${checked}, zostało ${items.length}`);
     }
 
-    // Gdy coś poszło nie tak (lub kategoria pominięta) – zachowaj to, co było w starym katalogu.
+    // kategoria pominięta albo źródło nie odpowiadało – zostaw poprzednie
     const prev = oldById.get(cat.id)?.items || [];
-    if (skip || errors || items.length < prev.length / 2) {
-      for (const it of prev) { if (items.length >= cfg.maxPerCategory) break; push(it); }
-    }
+    if (!active(cat.id) || hadErrors.has(cat.id) || items.length < prev.length / 2) prev.forEach(push);
 
-    log(`   → ${items.length} kolorowanek`);
-    out.push({ id: cat.id, name: cat.name, emoji: cat.emoji, color: cat.color, items });
+    out.push({ id: cat.id, name: cat.name, emoji: cat.emoji, items });
   }
 
-  const catalog = { generated: new Date().toISOString(), count: out.reduce((n, c) => n + c.items.length, 0), categories: out };
-  if (DRY) { log(`\n[--dry] razem ${catalog.count} kolorowanek – nic nie zapisuję`); return; }
+  const catalog = {
+    version: CATALOG_VERSION, generated: new Date().toISOString(),
+    count: out.reduce((n, c) => n + c.items.length, 0), categories: out,
+  };
+  log(`\nFiltr: sprawdzono ${stats.checked} (z pamięci ${stats.cached}), czarno-białe ${stats.ok}, odrzucone ${stats.rejected}, błędy ${stats.failed}`);
+  if (DRY) { log(`[--dry] razem ${catalog.count} kolorowanek – nic nie zapisuję`); return; }
+  await writeFile(CACHE, JSON.stringify(cache));
   await writeFile(CATALOG, `${JSON.stringify(catalog, null, 1)}\n`);
-  log(`\n✅ Zapisano ${path.relative(ROOT, CATALOG)}: ${catalog.count} kolorowanek`);
+  log(`✅ Zapisano ${path.relative(ROOT, CATALOG)}: ${catalog.count} kolorowanek`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

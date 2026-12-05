@@ -112,11 +112,6 @@ svg .dot { fill: currentColor; stroke: none; }
 .cat small { display: inline-block; margin-top: 6px; font-weight: 800; color: var(--accent); font-size: .9rem; }
 .cat::after { content: ""; position: absolute; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.35); right: -36px; bottom: -40px; }
 
-/* ============ Poziomy pasek „Na dziś” ============ */
-.rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 10px; scrollbar-width: none; }
-.rail::-webkit-scrollbar { display: none; }
-.rail .card { flex: 0 0 150px; scroll-snap-align: start; }
-
 /* ============ Karty obrazków ============ */
 .pics { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .card {
@@ -215,12 +210,25 @@ dialog#preview::backdrop { background: rgba(30, 27, 75, .4); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
+/* przycisk Drukuj czeka, aż obrazek do druku się wczyta */
+.cta.loading { opacity: .6; }
+
 /* ============ Drukowanie ============ */
+/* Ramka 190 × 260 mm mieści się na jednej kartce A4 i Letter (marginesy 8 mm). */
 #print-area { display: none; }
 @media print {
-  @page { size: A4 portrait; margin: 10mm; }
+  @page { size: portrait; margin: 8mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
   body > *:not(#print-area) { display: none !important; }
-  html, body { background: #fff; }
-  #print-area { display: flex !important; align-items: center; justify-content: center; width: 100%; height: 270mm; page-break-inside: avoid; }
-  #print-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #print-area {
+    display: block !important; position: relative; width: 190mm; height: 260mm; margin: 0 auto;
+    overflow: hidden; page-break-inside: avoid; break-inside: avoid; page-break-after: avoid;
+  }
+  #print-img {
+    position: absolute; left: 0; top: 0; width: 190mm; height: 260mm; object-fit: contain;
+  }
+  #print-area.landscape #print-img {
+    width: 260mm; height: 190mm; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
 }

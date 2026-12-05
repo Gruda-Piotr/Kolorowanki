@@ -9,5 +9,10 @@
     "bot:test": "node bot/crawl.mjs --dry",
     "start": "npx --yes serve app -l 8080"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
+  }
 }

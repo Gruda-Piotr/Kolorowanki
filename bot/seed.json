@@ -1,6 +1,6 @@
 [
-  { "file": "pages/kot.svg", "title": "Kotek", "category": "zwierzeta" },
-  { "file": "pages/rybka.svg", "title": "Rybka", "category": "zwierzeta" },
+  { "file": "pages/kot.svg", "title": "Kotek", "category": "domowe" },
+  { "file": "pages/rybka.svg", "title": "Rybka", "category": "morze" },
   { "file": "pages/domek.svg", "title": "Domek", "category": "rozne" },
   { "file": "pages/kwiatek.svg", "title": "Kwiatek", "category": "przyroda" },
   { "file": "pages/autko.svg", "title": "Autko", "category": "pojazdy" },
