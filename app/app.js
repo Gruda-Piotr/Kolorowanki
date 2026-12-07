@@ -344,6 +344,20 @@
   preview.addEventListener('close', () => { current = null; randomMode = false; if (location.hash === '#/ulubione') route(); });
   window.addEventListener('hashchange', route);
 
+  // ---------- Bez powiększania ----------
+  // Safari na iPhonie ignoruje „user-scalable=no”, więc blokujemy gesty szczypania i podwójne stuknięcie.
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+    document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  }
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let lastTouch = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouch < 350 && !e.target.closest('input')) e.preventDefault();   // podwójne stuknięcie
+    lastTouch = now;
+  }, { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
   // ---------- Start ----------
   loadCatalog()
     .then(route)

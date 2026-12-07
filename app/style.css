@@ -34,6 +34,9 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
 body { min-height: 100dvh; overflow-x: hidden; }
+/* bez powiększania: dwukrotne stuknięcie nie robi zoomu, przewijanie palcem działa dalej */
+html, body, button, a, input, dialog, img { touch-action: manipulation; }
+* { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 svg .dot { fill: currentColor; stroke: none; }
