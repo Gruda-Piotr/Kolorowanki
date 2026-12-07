@@ -192,7 +192,7 @@
     currentList = items;
     view.replaceChildren(
       el('header', { class: 'cat-hero', style },
-        el('button', { class: 'icon-btn', 'aria-label': 'Wróć', onclick: () => go('#/') }, icon('back')),
+        el('button', { class: 'back-btn', 'aria-label': 'Wróć', onclick: () => go('#/') }, icon('back'), el('span', {}, 'Wróć')),
         el('div', { style: 'flex:1;min-width:0' }, el('h1', {}, title), el('small', {}, subtitle)),
         el('span', { class: 'emoji', 'aria-hidden': 'true' }, emoji)),
       items.length
@@ -357,6 +357,12 @@
     updateFavBtn();
   });
   $('#btn-random').addEventListener('click', randomPick);
+  // dolny pasek: przejście przez go(), żeby zadziałało zawsze (także gdy adres się nie zmienia)
+  document.querySelectorAll('.tab[href]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (preview.open) preview.close();
+    go(a.getAttribute('href'));
+  }));
   $('#btn-next').addEventListener('click', randomPick);
   $('#btn-open').addEventListener('click', openImage);
   preview.addEventListener('close', () => { current = null; randomMode = false; if (location.hash === '#/ulubione') route(); });
@@ -368,11 +374,21 @@
     document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
   }
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-  let lastTouch = 0;
+  // Podwójne stuknięcie: blokujemy tylko drugie stuknięcie w TO SAMO miejsce zaraz po pierwszym.
+  // (Wcześniej liczył się też koniec przewijania, przez co np. „Start” czasem nie reagował.)
+  let lastTap = { t: 0, x: 0, y: 0 };
+  let startPt = null;
+  document.addEventListener('touchstart', (e) => {
+    const p = e.touches[0];
+    startPt = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null;
+  }, { passive: true });
   document.addEventListener('touchend', (e) => {
+    const p = e.changedTouches[0];
+    if (!startPt || !p || Math.hypot(p.clientX - startPt.x, p.clientY - startPt.y) > 10) return;   // to było przewijanie
     const now = Date.now();
-    if (now - lastTouch < 350 && !e.target.closest('input')) e.preventDefault();   // podwójne stuknięcie
-    lastTouch = now;
+    const near = Math.hypot(p.clientX - lastTap.x, p.clientY - lastTap.y) < 30;
+    if (now - lastTap.t < 300 && near && !e.target.closest('input')) e.preventDefault();
+    lastTap = { t: now, x: p.clientX, y: p.clientY };
   }, { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 

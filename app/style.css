@@ -133,6 +133,7 @@ svg .dot { fill: currentColor; stroke: none; }
 /* ============ Nagłówek kategorii ============ */
 .cat-hero {
   display: flex; align-items: center; gap: 14px; margin: 4px 0 18px;
+  position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5;   /* „Wróć” zawsze na górze */
   background: var(--tint); border-radius: var(--r-lg); padding: 14px; box-shadow: var(--shadow-sm);
 }
 .cat-hero .emoji { width: 60px; height: 60px; border-radius: 18px; background: rgba(255,255,255,.75); display: grid; place-items: center; font-size: 34px; flex: none; }
@@ -144,6 +145,12 @@ svg .dot { fill: currentColor; stroke: none; }
   background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow-sm);
 }
 .icon-btn:active { transform: scale(.94); }
+.back-btn {
+  height: 52px; padding: 0 16px 0 10px; border-radius: 16px; border: 0; flex: none; display: flex; align-items: center; gap: 4px;
+  background: var(--surface); box-shadow: var(--shadow-sm); color: var(--ink); font: inherit; font-weight: 800; font-size: 1.05rem;
+}
+.back-btn svg { width: 26px; height: 26px; }
+.back-btn:active { transform: scale(.94); }
 .icon-btn.fav.on { background: #ffe4ef; color: #ff3d8b; }
 .icon-btn.fav.on svg { fill: currentColor; }
 
