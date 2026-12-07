@@ -281,6 +281,36 @@
   // („This website has been blocked from automatically printing”) – dlatego przycisk
   // po stuknięciu jest na chwilę zablokowany. Gdy okno druku się nie pokaże,
   // pod przyciskiem jest link „Otwórz sam obrazek” (tam: Udostępnij → Drukuj albo Ctrl+P).
+  // Safari pozwala stronie wydrukować tylko raz po wczytaniu – każdy następny print() kończy się
+  // komunikatem „This website has been blocked from automatically printing”. Dlatego po wydruku
+  // w Safari aplikacja po cichu się przeładowuje i wraca do tego samego obrazka.
+  const ua = navigator.userAgent;
+  const IS_WEBKIT = /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR|Firefox|Android)\//.test(ua);
+  const RESTORE_KEY = 'kolorowanki.powrot';
+  let printedThisLoad = false;
+
+  function reloadFresh() {
+    sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
+      id: current?.id, random: randomMode, q: query, y: window.scrollY, hash: location.hash,
+    }));
+    location.reload();
+  }
+
+  function restoreAfterReload() {
+    const raw = sessionStorage.getItem(RESTORE_KEY);
+    if (!raw) return false;
+    sessionStorage.removeItem(RESTORE_KEY);
+    try {
+      const st = JSON.parse(raw);
+      query = st.q || '';
+      route();
+      window.scrollTo(0, st.y || 0);
+      const it = st.id && byId.get(st.id);
+      if (it) { randomMode = !!st.random; openPreview(it); }
+      return true;
+    } catch { return false; }
+  }
+
   const btnPrint = $('#btn-print');
   const printArea = $('#print-area');
   let printReady = false;
@@ -323,10 +353,22 @@
       return;
     }
     if (!printReady) { toast('⏳ Chwileczkę, obrazek się ładuje…'); return; }
+    if (IS_WEBKIT && printedThisLoad) {
+      // drugi druk bez przeładowania Safari by zablokowało – przeładuj i poproś o jeszcze jedno stuknięcie
+      sessionStorage.setItem('kolorowanki.drukuj-ponownie', '1');
+      reloadFresh();
+      return;
+    }
     printLock = true;
+    printedThisLoad = true;
     try { window.print(); } catch { /* zablokowane przez przeglądarkę */ }
     setTimeout(() => { printLock = false; }, 2500);
   }
+
+  // po zamknięciu okna druku w Safari – od razu „świeża” strona, gotowa na następny wydruk
+  window.addEventListener('afterprint', () => {
+    if (IS_WEBKIT && printedThisLoad) setTimeout(reloadFresh, 400);
+  });
 
   // ---------- Zdarzenia ----------
   $('#btn-close').addEventListener('click', closePreview);
@@ -360,7 +402,13 @@
 
   // ---------- Start ----------
   loadCatalog()
-    .then(route)
+    .then(() => {
+      if (!restoreAfterReload()) route();
+      if (sessionStorage.getItem('kolorowanki.drukuj-ponownie')) {
+        sessionStorage.removeItem('kolorowanki.drukuj-ponownie');
+        setTimeout(() => toast('🖨️ Gotowe! Stuknij „Drukuj” jeszcze raz', 3500), 300);
+      }
+    })
     .catch(() => view.replaceChildren(el('div', { class: 'empty' }, el('span', { class: 'art' }, '📡'),
       'Nie mogę wczytać kolorowanek. Połącz się z internetem i spróbuj ponownie.')));
 
