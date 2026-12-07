@@ -101,7 +101,11 @@ const stats = { checked: 0, cached: 0, ok: 0, rejected: 0, failed: 0 };
 async function checkLineArt(item) {
   if (item.renderPdf) return checkPdf(item);
   const key = item.checkUrl || item.thumb;
-  if (key in cache) { stats.cached++; return cache[key]; }
+  // W pamięci są pomiary (obiekt) – filtr ocenia je na nowo, więc zmiana progów nie wymaga pobierania.
+  // Stare wpisy „true” (bez pomiarów) sprawdzamy jeszcze raz, „false” zostają odrzucone.
+  const hit = cache[key];
+  if (hit === false) { stats.cached++; return false; }
+  if (hit && typeof hit === 'object') { stats.cached++; return isLineArt(hit); }
   try {
     const res = await politeFetch(key, { headers: item.referer ? { Referer: item.referer } : {} });
     if (!res.ok) { stats.failed++; return null; }
@@ -109,7 +113,7 @@ async function checkLineArt(item) {
     if (!/image\//.test(type)) { stats.failed++; cache[key] = false; return false; }
     const m = await measure(Buffer.from(await res.arrayBuffer()));
     const ok = isLineArt(m);
-    cache[key] = ok;
+    cache[key] = ok ? m : false;
     cacheDirty++;
     stats.checked++;
     ok ? stats.ok++ : stats.rejected++;
@@ -128,10 +132,13 @@ async function checkPdf(item) {
   const key = `pdf:${item.pdf}`;
   const rel = `previews/${item.id}.webp`;
   const file = path.join(ROOT, 'app', rel);
-  if (key in cache && (cache[key] === false || await exists(file))) {
+  const hit = cache[key];
+  if (hit === false) { stats.cached++; return false; }
+  if (hit && typeof hit === 'object' && await exists(file)) {
     stats.cached++;
-    if (cache[key]) item.thumb = item.full = rel;
-    return cache[key];
+    const ok = isLineArt(hit);
+    if (ok) item.thumb = item.full = rel;
+    return ok;
   }
   let tmp;
   try {
@@ -145,8 +152,9 @@ async function checkPdf(item) {
     await writeFile(path.join(tmp, 'a.pdf'), buf);
     await run('pdftoppm', ['-f', '1', '-l', '1', '-r', '80', '-png', '-singlefile', path.join(tmp, 'a.pdf'), path.join(tmp, 'p')], { timeout: 60000 });
     const png = await readFile(path.join(tmp, 'p.png'));
-    const ok = isLineArt(await measure(png));
-    cache[key] = ok;
+    const m = await measure(png);
+    const ok = isLineArt(m);
+    cache[key] = ok ? m : false;
     cacheDirty++;
     stats.checked++;
     if (ok) {

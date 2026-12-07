@@ -39,6 +39,69 @@
  ],
  "categories": [
   {
+   "id": "star-wars",
+   "name": "Star Wars",
+   "emoji": "⚔️",
+   "priority": -1,
+   "keywords": [
+    "star wars",
+    "starwars",
+    "gwiezdne wojny",
+    "gwiezdnych wojen",
+    "yoda",
+    "baby yoda",
+    "grogu",
+    "darth",
+    "vader",
+    "dart vader",
+    "skywalker",
+    "luke",
+    "leia",
+    "han solo",
+    "chewbacca",
+    "chewie",
+    "r2d2",
+    "r2 d2",
+    "c3po",
+    "c 3po",
+    "bb8",
+    "bb 8",
+    "stormtrooper",
+    "szturmowiec",
+    "mandalorian",
+    "mandalorianin",
+    "boba fett",
+    "jango",
+    "kylo",
+    "rey",
+    "obi wan",
+    "obi-wan",
+    "kenobi",
+    "anakin",
+    "ahsoka",
+    "jedi",
+    "sith",
+    "miecz swietlny",
+    "lightsaber",
+    "x wing",
+    "tie fighter",
+    "sokol millennium",
+    "millennium falcon",
+    "ewok",
+    "wookie",
+    "droid",
+    "palpatine",
+    "phasma",
+    "grievous",
+    "darth maul",
+    "plo koon",
+    "clone trooper"
+   ],
+   "openverse": [
+    "star wars coloring page"
+   ]
+  },
+  {
    "id": "bajki",
    "name": "Z bajek i gier",
    "emoji": "🧸",
@@ -124,8 +187,6 @@
     "baby shark",
     "lego",
     "harry potter",
-    "gwiezdne wojny",
-    "star wars",
     "looney",
     "krolik bugs",
     "scooby",
@@ -1374,6 +1435,28 @@
     "/activities"
    ],
    "maxPages": 50
+  },
+  {
+   "name": "Świat Kolorowanek – Star Wars",
+   "start": [
+    "https://www.swiatkolorowanek.pl/kolorowanki-dla-dzieci/kolorowanki-star-wars/"
+   ],
+   "include": [
+    "/kolorowanki-dla-dzieci/kolorowanki-star-wars"
+   ],
+   "maxPages": 10,
+   "defaultCategory": "star-wars"
+  },
+  {
+   "name": "e-kolorowanki – Star Wars",
+   "start": [
+    "https://www.e-kolorowanki.eu/kolorowanki-star-wars/"
+   ],
+   "include": [
+    "/kolorowanki-star-wars"
+   ],
+   "maxPages": 90,
+   "defaultCategory": "star-wars"
   }
  ]
 }
