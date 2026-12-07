@@ -24,6 +24,8 @@
   let current = null;            // obrazek w podglądzie
   let currentList = [];          // obrazki widoczne teraz (dla „Losuj”)
   let query = '';
+  let randomMode = false;        // podgląd otwarty przez „Losuj” – pokaż „Losuj kolejną”
+  const recent = [];             // ostatnio wylosowane (żeby się nie powtarzały)
 
   // ---------- Ulubione ----------
   const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
@@ -32,6 +34,9 @@
   // ---------- Pomocnicze ----------
   function toast(msg, ms = 2000) {
     const t = $('#toast');
+    // otwarty podgląd leży „nad” stroną – komunikat musi być w nim, żeby był widoczny
+    const host = preview.open ? preview : document.body;
+    if (t.parentNode !== host) host.append(t);
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toast._t);
@@ -96,7 +101,7 @@
   }
 
   function pictureCard(it) {
-    return el('button', { class: 'card', 'aria-label': it.title, onclick: () => openPreview(it) },
+    return el('button', { class: 'card', 'aria-label': it.title, onclick: () => { randomMode = false; openPreview(it); } },
       el('div', { class: 'thumb' }, el('img', {
         src: it.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer',
         onerror: thumbFailed(it),
@@ -123,9 +128,12 @@
 
     const input = el('input', {
       type: 'search', placeholder: 'Szukaj: kotek, auto, dinozaur…', 'aria-label': 'Szukaj kolorowanki',
-      value: query, enterkeyhint: 'search',
+      value: query, enterkeyhint: 'search', autocomplete: 'off',
     });
     const results = el('div');
+    const suggest = (word) => { input.value = word; renderResults(); };
+    const chips = (words) => el('div', { class: 'chips' },
+      ...words.map((w) => el('button', { class: 'chip-btn', onclick: () => suggest(w) }, w)));
 
     const renderResults = () => {
       query = input.value.trim();
@@ -137,26 +145,34 @@
               el('p', {}, 'Wylosuj kolorowankę niespodziankę!'),
               el('span', { class: 'chip' }, icon('dice'), 'Losuj')),
             el('div', { class: 'banner-art' }, '🎁')),
+          el('div', { class: 'section-head' }, el('h3', {}, 'Może…')),
+          chips(window.KSearch.SUGGESTIONS),
           el('div', { class: 'section-head' }, el('h3', {}, 'Kategorie'), el('span', {}, `${cats.length}`)),
           el('div', { class: 'cats' }, ...cats.map(categoryTile)),
         );
         currentList = [...byId.values()];
         return;
       }
+      // wyszukiwarka kontekstowa (search.js): synonimy, inne języki, odmiana, literówki
       const q = norm(query);
-      const found = [...byId.values()].filter((it) => norm(`${it.title} ${catById.get(it.cat)?.name || ''}`).includes(q));
-      const matchCats = cats.filter((c) => norm(c.name).includes(q));
+      const r = window.KSearch.search(query, [...byId.values()], (id) => catById.get(id)?.name);
+      const found = r.items;
+      const matchCats = cats.filter((c) => r.cats.includes(c.id) || norm(c.name).includes(q));
       currentList = found;
+      const hints = r.hints.filter((h) => norm(h) !== q);
       results.replaceChildren(
+        hints.length ? el('div', { class: 'hint' }, el('span', {}, 'Szukam też:'), chips(hints)) : null,
         matchCats.length ? el('div', { class: 'section-head' }, el('h3', {}, 'Kategorie')) : null,
         matchCats.length ? el('div', { class: 'cats' }, ...matchCats.map(categoryTile)) : null,
         el('div', { class: 'section-head' }, el('h3', {}, 'Obrazki'), el('span', {}, plural(found.length))),
         found.length
-          ? el('div', { class: 'pics' }, ...found.slice(0, 120).map(pictureCard))
-          : el('div', { class: 'empty' }, el('span', { class: 'art' }, '🔍'), 'Nic nie znalazłem. Spróbuj innego słowa!'),
+          ? el('div', { class: 'pics' }, ...found.slice(0, 150).map(pictureCard))
+          : el('div', { class: 'empty' }, el('span', { class: 'art' }, '🔍'), 'Nic nie znalazłem. Spróbuj innego słowa!',
+            chips(window.KSearch.SUGGESTIONS.slice(0, 6))),
       );
     };
-    input.addEventListener('input', renderResults);
+    let typing;
+    input.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(renderResults, 150); });
 
     const hour = new Date().getHours();
     const hi = hour < 12 ? 'Dzień dobry! ☀️' : hour < 18 ? 'Cześć! 👋' : 'Dobry wieczór! 🌙';
@@ -231,6 +247,7 @@
       : '';
     preparePrint(it);
     updateFavBtn();
+    $('#btn-next').hidden = !randomMode;
     if (!preview.open) preview.showModal();
   }
 
@@ -244,15 +261,30 @@
 
   function randomPick() {
     const list = currentList.length ? currentList : [...byId.values()];
-    if (list.length) openPreview(list[Math.floor(Math.random() * list.length)]);
+    if (!list.length) return;
+    let pool = list.filter((it) => !recent.includes(it.id) && it !== current);
+    if (!pool.length) pool = list;
+    const it = pool[Math.floor(Math.random() * pool.length)];
+    recent.push(it.id);
+    if (recent.length > Math.min(50, Math.floor(list.length / 2))) recent.shift();
+    randomMode = true;
+    openPreview(it);
+    previewImg.classList.remove('pop');
+    void previewImg.offsetWidth;          // restart animacji
+    previewImg.classList.add('pop');
   }
 
   // ---------- Drukowanie ----------
   // Obrazek do druku ładujemy już przy otwarciu podglądu, a window.print() wołamy od razu
   // po stuknięciu – wtedy Safari nie pyta „czy pozwolić tej stronie drukować”.
+  // Safari blokuje też drukowanie, gdy print() zostanie wywołane kilka razy pod rząd
+  // („This website has been blocked from automatically printing”) – dlatego przycisk
+  // po stuknięciu jest na chwilę zablokowany. Gdy okno druku się nie pokaże,
+  // pod przyciskiem jest link „Otwórz sam obrazek” (tam: Udostępnij → Drukuj albo Ctrl+P).
   const btnPrint = $('#btn-print');
   const printArea = $('#print-area');
   let printReady = false;
+  let printLock = false;
 
   function setPrintReady(ready) {
     printReady = ready;
@@ -266,7 +298,8 @@
       if (current !== it) return;
       // poziomy obrazek obracamy, żeby wypełnił pionową kartkę
       printArea.classList.toggle('landscape', printImg.naturalWidth > printImg.naturalHeight * 1.1);
-      setPrintReady(true);
+      const done = () => { if (current === it) setPrintReady(true); };
+      (printImg.decode ? printImg.decode() : Promise.resolve()).then(done, done);   // gotowy do narysowania
     };
     printImg.onerror = () => {
       if (current !== it) return;
@@ -276,8 +309,13 @@
     printImg.src = it.full;
   }
 
-  function printCurrent() {
+  function openImage() {
     if (!current) return;
+    window.open(current.pdfOnly ? current.pdf : new URL(current.full, location.href).href, '_blank', 'noopener');
+  }
+
+  function printCurrent() {
+    if (!current || printLock) return;
     if (current.pdfOnly) {
       // PDF otwiera się w przeglądarce – tam: Udostępnij → Drukuj
       window.open(current.pdf, '_blank', 'noopener');
@@ -285,7 +323,9 @@
       return;
     }
     if (!printReady) { toast('⏳ Chwileczkę, obrazek się ładuje…'); return; }
-    window.print();
+    printLock = true;
+    try { window.print(); } catch { /* zablokowane przez przeglądarkę */ }
+    setTimeout(() => { printLock = false; }, 2500);
   }
 
   // ---------- Zdarzenia ----------
@@ -299,7 +339,9 @@
     updateFavBtn();
   });
   $('#btn-random').addEventListener('click', randomPick);
-  preview.addEventListener('close', () => { current = null; if (location.hash === '#/ulubione') route(); });
+  $('#btn-next').addEventListener('click', randomPick);
+  $('#btn-open').addEventListener('click', openImage);
+  preview.addEventListener('close', () => { current = null; randomMode = false; if (location.hash === '#/ulubione') route(); });
   window.addEventListener('hashchange', route);
 
   // ---------- Start ----------

@@ -1,11 +1,11 @@
 /* Service worker: aplikacja działa offline, a obejrzane kolorowanki są zapamiętywane. */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'images-v2';   // v2: usuwa zapamiętane błędne odpowiedzi (403) z v1
 const MAX_IMAGES = 300;
 
 const SHELL_FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'catalog.json',
+  './', 'index.html', 'style.css', 'search.js', 'app.js', 'manifest.webmanifest', 'catalog.json',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/baloo-2-latin-wght-normal.woff2', 'fonts/baloo-2-latin-ext-wght-normal.woff2',
   'fonts/nunito-latin-wght-normal.woff2', 'fonts/nunito-latin-ext-wght-normal.woff2',

@@ -1,8 +1,10 @@
 name: Bot – aktualizacja katalogu
 
 on:
-  schedule:
-    - cron: '17 3 * * 1'   # w każdy poniedziałek ok. 4:17 czasu PL
+  # Automatyczne uruchamianie co tydzień jest na razie wyłączone – bota uruchamia się ręcznie
+  # (Actions → „Bot – aktualizacja katalogu” → Run workflow). Żeby włączyć, odkomentuj dwie linie:
+  # schedule:
+  #   - cron: '17 3 * * 1'   # w każdy poniedziałek ok. 4:17 czasu PL
   workflow_dispatch:
     inputs:
       args:

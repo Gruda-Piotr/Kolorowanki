@@ -217,13 +217,14 @@ dialog#preview::backdrop { background: rgba(30, 27, 75, .4); }
 
 /* ============ Drukowanie ============ */
 /* Ramka 190 × 260 mm mieści się na jednej kartce A4 i Letter (marginesy 8 mm). */
-#print-area { display: none; }
+/* Obszar druku jest cały czas „narysowany” poza ekranem – Safari inaczej czasem drukuje pustą kartkę. */
+#print-area { position: fixed; left: -300vw; top: 0; width: 190mm; height: 260mm; overflow: hidden; pointer-events: none; }
 @media print {
   @page { size: portrait; margin: 8mm; }
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
   body > *:not(#print-area) { display: none !important; }
   #print-area {
-    display: block !important; position: relative; width: 190mm; height: 260mm; margin: 0 auto;
+    display: block !important; position: relative !important; left: 0 !important; width: 190mm; height: 260mm; margin: 0 auto;
     overflow: hidden; page-break-inside: avoid; break-inside: avoid; page-break-after: avoid;
   }
   #print-img {
@@ -234,3 +235,22 @@ dialog#preview::backdrop { background: rgba(30, 27, 75, .4); }
     transform: translate(-50%, -50%) rotate(90deg);
   }
 }
+
+/* ============ Podgląd: Kolejna / Drukuj ============ */
+.actions { display: flex; gap: 12px; }
+.actions .cta { flex: 1; }
+.actions .cta-alt { flex: 0 0 auto; padding: 0 20px; background: var(--surface); color: var(--primary);
+  box-shadow: var(--shadow); border: 2px solid #e4defe; font-size: 1.3rem; }
+.link-btn { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; font-weight: 700;
+  text-decoration: underline; padding: 2px; margin: -6px auto 0; }
+#preview-img.pop { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.85) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ============ Wyszukiwarka: podpowiedzi ============ */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.chip-btn { border: 0; background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; font-size: .95rem;
+  padding: 9px 15px; border-radius: 999px; box-shadow: var(--shadow); }
+.chip-btn:active { transform: scale(.96); }
+.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-weight: 700; font-size: .9rem; }
+.hint .chips { margin: 4px 0 6px; }
+.empty .chips { justify-content: center; margin-top: 14px; }

@@ -53,7 +53,11 @@
       </div>
       <div class="sheet-paper"><img id="preview-img" alt="" referrerpolicy="no-referrer"></div>
       <h2 id="preview-title"></h2>
-      <button id="btn-print" class="cta"><svg><use href="#i-print"/></svg> Drukuj</button>
+      <div class="actions">
+        <button id="btn-next" class="cta cta-alt" hidden aria-label="Losuj kolejną"><svg><use href="#i-dice"/></svg> Kolejna</button>
+        <button id="btn-print" class="cta"><svg><use href="#i-print"/></svg> Drukuj</button>
+      </div>
+      <button id="btn-open" class="link-btn">Nie drukuje? Otwórz sam obrazek</button>
       <p id="preview-credit" class="credit"></p>
     </div>
   </dialog>
@@ -63,6 +67,7 @@
   <!-- Tylko do drukowania -->
   <div id="print-area" aria-hidden="true"><img id="print-img" alt="" referrerpolicy="no-referrer"></div>
 
+  <script src="search.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

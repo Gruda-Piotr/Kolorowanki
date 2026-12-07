@@ -34,7 +34,7 @@ Kolory i zaokrąglenia są zdefiniowane jako zmienne na początku `app/style.css
 |---|---|
 | Start | Powitanie, wyszukiwarka, baner „Losuj”, kafelki 26 kategorii |
 | Kategoria | Siatka dużych kart z miniaturami – stuknij, żeby zobaczyć |
-| Podgląd | **‹** wróć, **♥** ulubione, duży przycisk **🖨️ Drukuj** |
+| Podgląd | **‹** wróć, **♥** ulubione, duży przycisk **🖨️ Drukuj**; po losowaniu także **🎲 Kolejna** |
 | Dolny pasek | **Start** · **🎲** losowa kolorowanka · **Ulubione** |
 
 Drukowanie otwiera systemowe okno druku z samą kolorowanką – zawsze na **jednej** kartce
@@ -132,7 +132,7 @@ Workflow `pages.yml` publikuje katalog `app/` na **GitHub Pages**
 wymaga płatnego planu GitHub – w darmowym trzeba repozytorium upublicznić albo wrzucić `app/`
 na Netlify / Cloudflare Pages (to zwykłe pliki statyczne).
 
-Workflow `bot.yml` uruchamia bota w każdy poniedziałek i commituje nowy `catalog.json`,
+Workflow `bot.yml` uruchamia się ręcznie (cotygodniowe uruchamianie jest na razie wyłączone – w pliku jest zakomentowane) i commituje nowy `catalog.json`,
 a potem `pages.yml` publikuje go automatycznie. Ręcznie: Actions → „Bot – aktualizacja katalogu” → Run workflow.
 
 ### Instalacja na telefonie / tablecie
