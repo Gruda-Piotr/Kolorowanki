@@ -59,11 +59,14 @@ Wymaga Node.js 18+ i `npm install` (biblioteka `sharp` do analizy obrazków).
 2. **Openverse** (openverse.org) – wyszukiwarka ponad 800 mln obrazków na licencjach Creative Commons
    z wielu serwisów (Flickr, muzea, galerie). Bez klucza: limit 1000 zapytań dziennie.
 3. **Strony z kolorowankami** (sekcja `web` w `sources.json`) – bot przegląda stronę startową i podstrony,
-   zbiera obrazki, przypisuje je do kategorii po słowach kluczowych (`keywords` – po polsku i angielsku)
+   zbiera obrazki, przypisuje je do kategorii po słowach kluczowych (`keywords` – po polsku, angielsku, niemiecku, francusku, hiszpańsku i włosku)
    i zapisuje **link** do obrazka na stronie źródłowej (plików nie kopiuje). Respektuje `robots.txt`.
    Obrazki z tych stron są chronione prawem autorskim – aplikacja jest do użytku domowego.
    Pinterest jest pominięty: jego regulamin i `robots.txt` zabraniają automatycznego pobierania.
    psipark.pl i colorconfetti.com blokują roboty w `robots.txt`, więc bot je omija.
+   Źródła zagraniczne: coloring.ws, coloringhome.com, bestcoloringpagesforkids.com, supercoloring.com,
+   hellokids.com (EN), malvorlagen-bilder.de, ausmalbilder.info (DE). Crayola, Mimi Panda i Hugo l'escargot
+   blokują roboty w `robots.txt`.
    **PDF-y:** jeśli przy PDF jest obrazek (w linku albo jako główny obrazek strony), aplikacja pokazuje
    i drukuje obrazek, a link do PDF zapisuje obok. PDF bez obrazka bot otwiera, rysuje podgląd
    pierwszej strony (`pdftoppm` z pakietu poppler-utils), sprawdza filtrem czarno‑białym i zapisuje

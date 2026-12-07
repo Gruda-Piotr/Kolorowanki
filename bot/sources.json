@@ -95,7 +95,13 @@
     "grievous",
     "darth maul",
     "plo koon",
-    "clone trooper"
+    "clone trooper",
+    "krieg der sterne",
+    "guerre des etoiles",
+    "guerra de las galaxias",
+    "guerre stellari",
+    "lichtschwert",
+    "sabre laser"
    ],
    "openverse": [
     "star wars coloring page"
@@ -234,7 +240,17 @@
     "pingwiny z madagaskaru",
     "psi patrol",
     "bluey",
-    "mario"
+    "mario",
+    "pat patrouille",
+    "patrulla canina",
+    "reine des neiges",
+    "eiskonigin",
+    "die eiskonigin",
+    "dessin anime",
+    "cartoon",
+    "zeichentrick",
+    "dibujos animados",
+    "cartoni"
    ]
   },
   {
@@ -257,7 +273,20 @@
     "gwiazdk",
     "bombk",
     "pierniczek",
-    "gingerbread"
+    "gingerbread",
+    "weihnacht",
+    "nikolaus",
+    "weihnachtsmann",
+    "tannenbaum",
+    "noel",
+    "pere noel",
+    "sapin",
+    "navidad",
+    "papa noel",
+    "natale",
+    "babbo natale",
+    "renne",
+    "rentier"
    ],
    "commons": {
     "search": [
@@ -290,7 +319,17 @@
     "pisank",
     "zajaczek wielk",
     "kurczaczek",
-    "baranek"
+    "baranek",
+    "ostern",
+    "osterhase",
+    "osterei",
+    "paques",
+    "lapin de paques",
+    "pascua",
+    "huevo de pascua",
+    "pasqua",
+    "easter egg",
+    "easter bunny"
    ],
    "commons": {
     "search": [
@@ -321,7 +360,18 @@
     "duszek",
     "ghost",
     "czarownic",
-    "witch"
+    "witch",
+    "kurbis",
+    "gespenst",
+    "hexe",
+    "citrouille",
+    "fantome",
+    "sorciere",
+    "calabaza",
+    "fantasma",
+    "bruja",
+    "zucca",
+    "strega"
    ],
    "commons": {
     "search": [
@@ -361,7 +411,23 @@
     "snieg",
     "snow",
     "parasol",
-    "umbrella"
+    "umbrella",
+    "herbst",
+    "fruhling",
+    "sommer",
+    "schneemann",
+    "automne",
+    "hiver",
+    "printemps",
+    "ete",
+    "bonhomme de neige",
+    "otono",
+    "invierno",
+    "primavera",
+    "verano",
+    "autunno",
+    "inverno",
+    "estate"
    ],
    "commons": {
     "search": [
@@ -399,7 +465,19 @@
     "mermaid",
     "syrenk",
     "pegaz",
-    "pegasus"
+    "pegasus",
+    "einhorn",
+    "drache",
+    "fee",
+    "meerjungfrau",
+    "licorne",
+    "sirene",
+    "unicornio",
+    "hada",
+    "sirena",
+    "unicorno",
+    "drago",
+    "fata"
    ],
    "commons": {
     "search": [
@@ -442,7 +520,20 @@
     "knight",
     "rycerz",
     "crown",
-    "korona"
+    "korona",
+    "prinzessin",
+    "schloss",
+    "ritter",
+    "burg",
+    "princesse",
+    "chateau",
+    "chevalier",
+    "princesa",
+    "castillo",
+    "caballero",
+    "principessa",
+    "castello",
+    "cavaliere"
    ],
    "commons": {
     "search": [
@@ -482,7 +573,11 @@
     "stegosaur",
     "brontosaur",
     "diplodok",
-    "raptor"
+    "raptor",
+    "dinosaurier",
+    "dinosaure",
+    "dinosaurio",
+    "dinosauro"
    ],
    "commons": {
     "search": [
@@ -536,7 +631,23 @@
     "koty",
     "kotow",
     "kotka",
-    "koteczek"
+    "koteczek",
+    "hund",
+    "katze",
+    "kätzchen",
+    "welpe",
+    "chien",
+    "chat",
+    "chaton",
+    "chiot",
+    "perro",
+    "gato",
+    "gatito",
+    "cachorro",
+    "cane",
+    "gatto",
+    "gattino",
+    "cucciolo"
    ],
    "commons": {
     "search": [
@@ -596,7 +707,31 @@
     "kogut",
     "donkey",
     "osiol",
-    "osiolek"
+    "osiolek",
+    "bauernhof",
+    "kuh",
+    "pferd",
+    "schwein",
+    "schaf",
+    "ferme",
+    "vache",
+    "cheval",
+    "cochon",
+    "mouton",
+    "granja",
+    "vaca",
+    "caballo",
+    "cerdo",
+    "oveja",
+    "fattoria",
+    "mucca",
+    "cavallo",
+    "maiale",
+    "pecora",
+    "tractor",
+    "traktor",
+    "tracteur",
+    "trattore"
    ],
    "commons": {
     "search": [
@@ -681,7 +816,27 @@
     "turtle",
     "zolw",
     "animal",
-    "zwierz"
+    "zwierz",
+    "lowe",
+    "elefant",
+    "affe",
+    "girafe",
+    "singe",
+    "tigre",
+    "leon",
+    "elefante",
+    "jirafa",
+    "mono",
+    "leone",
+    "giraffa",
+    "scimmia",
+    "ours",
+    "oso",
+    "orso",
+    "fuchs",
+    "renard",
+    "zorro",
+    "volpe"
    ],
    "commons": {
     "search": [
@@ -747,7 +902,22 @@
     "jellyfish",
     "meduz",
     "starfish",
-    "rozgwiazd"
+    "rozgwiazd",
+    "fisch",
+    "wal",
+    "meer",
+    "ozean",
+    "poisson",
+    "dauphin",
+    "baleine",
+    "mer",
+    "pez",
+    "peces",
+    "ballena",
+    "pesce",
+    "delfino",
+    "balena",
+    "mare"
    ],
    "commons": {
     "search": [
@@ -799,7 +969,16 @@
     "flamingo",
     "flaming",
     "stork",
-    "bocian"
+    "bocian",
+    "vogel",
+    "eule",
+    "oiseau",
+    "hibou",
+    "pajaro",
+    "ave",
+    "buho",
+    "uccello",
+    "gufo"
    ],
    "commons": {
     "search": [
@@ -848,7 +1027,19 @@
     "snail",
     "slimak",
     "caterpillar",
-    "gasienic"
+    "gasienic",
+    "schmetterling",
+    "biene",
+    "marienkafer",
+    "insekt",
+    "papillon",
+    "abeille",
+    "coccinelle",
+    "mariposa",
+    "abeja",
+    "mariquita",
+    "farfalla",
+    "coccinella"
    ],
    "commons": {
     "search": [
@@ -920,7 +1111,24 @@
     "excavator",
     "vehicle",
     "pojazd",
-    "transport"
+    "transport",
+    "lkw",
+    "zug",
+    "flugzeug",
+    "feuerwehrauto",
+    "voiture",
+    "camion",
+    "avion",
+    "bateau",
+    "coche",
+    "tren",
+    "barco",
+    "macchina",
+    "treno",
+    "aereo",
+    "nave",
+    "bus",
+    "hubschrauber"
    ],
    "commons": {
     "search": [
@@ -971,7 +1179,17 @@
     "ufo",
     "alien",
     "ksiezyc",
-    "moon"
+    "moon",
+    "weltraum",
+    "rakete",
+    "astronaute",
+    "espace",
+    "fusee",
+    "espacio",
+    "cohete",
+    "astronauta",
+    "spazio",
+    "razzo"
    ],
    "commons": {
     "categories": [
@@ -1047,7 +1265,19 @@
     "nature",
     "przyrod",
     "rosliny",
-    "plant"
+    "plant",
+    "blume",
+    "baum",
+    "fleur",
+    "arbre",
+    "flor",
+    "arbol",
+    "fiore",
+    "albero",
+    "blatt",
+    "feuille",
+    "hoja",
+    "foglia"
    ],
    "commons": {
     "search": [
@@ -1105,7 +1335,22 @@
     "slodycz",
     "cupcake",
     "babeczk",
-    "pizza"
+    "pizza",
+    "obst",
+    "apfel",
+    "kuchen",
+    "pomme",
+    "gateau",
+    "fruta",
+    "manzana",
+    "pastel",
+    "frutta",
+    "mela",
+    "torta",
+    "eis",
+    "glace",
+    "helado",
+    "gelato"
    ],
    "commons": {
     "search": [
@@ -1152,7 +1397,17 @@
     "lalk",
     "teddy",
     "plac zabaw",
-    "playground"
+    "playground",
+    "fussball",
+    "ballon",
+    "futbol",
+    "pelota",
+    "calcio",
+    "palla",
+    "jouet",
+    "spielzeug",
+    "juguete",
+    "giocattolo"
    ],
    "commons": {
     "search": [
@@ -1196,7 +1451,19 @@
     "zawod",
     "profession",
     "occupation",
-    "community helper"
+    "community helper",
+    "feuerwehrmann",
+    "arzt",
+    "polizist",
+    "pompier",
+    "medecin",
+    "policier",
+    "bombero",
+    "medico",
+    "policia",
+    "pompiere",
+    "dottore",
+    "poliziotto"
    ],
    "commons": {
     "search": [
@@ -1226,7 +1493,11 @@
     "geometr",
     "doodle",
     "zentangle",
-    "ornament"
+    "ornament",
+    "muster",
+    "motif",
+    "patron",
+    "modello"
    ],
    "commons": {
     "search": [
@@ -1255,7 +1526,13 @@
     "letter",
     "literk",
     "litery",
-    "abc"
+    "abc",
+    "buchstabe",
+    "lettre",
+    "letra",
+    "lettera",
+    "abecedario",
+    "alfabeto"
    ],
    "commons": {
     "categories": [
@@ -1290,7 +1567,14 @@
     "counting",
     "liczeni",
     "math",
-    "matemat"
+    "matemat",
+    "zahl",
+    "zahlen",
+    "chiffre",
+    "nombre",
+    "numero",
+    "numeri",
+    "numeros"
    ],
    "commons": {
     "search": [
@@ -1313,7 +1597,12 @@
     "flag",
     "flaga",
     "flagi",
-    "flag"
+    "flag",
+    "flagge",
+    "fahne",
+    "drapeau",
+    "bandera",
+    "bandiera"
    ],
    "commons": {
     "categories": [
@@ -1457,6 +1746,83 @@
    ],
    "maxPages": 90,
    "defaultCategory": "star-wars"
+  },
+  {
+   "name": "Coloring.ws (EN)",
+   "start": [
+    "https://www.coloring.ws/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 80,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Coloring Home (EN)",
+   "start": [
+    "https://coloringhome.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 60,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Best Coloring Pages For Kids (EN)",
+   "start": [
+    "https://www.bestcoloringpagesforkids.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 60,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Supercoloring (EN)",
+   "start": [
+    "https://www.supercoloring.com/coloring-pages"
+   ],
+   "include": [
+    "/coloring-pages"
+   ],
+   "maxPages": 30,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Hellokids (EN)",
+   "start": [
+    "https://www.hellokids.com/r_14/coloring-page"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 40,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Malvorlagen-Bilder (DE)",
+   "start": [
+    "https://www.malvorlagen-bilder.de/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 60,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Ausmalbilder.info (DE)",
+   "start": [
+    "https://www.ausmalbilder.info/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 40,
+   "defaultCategory": "rozne"
   }
  ]
 }
