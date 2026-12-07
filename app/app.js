@@ -160,7 +160,7 @@
       const matchCats = cats.filter((c) => r.cats.includes(c.id) || norm(c.name).includes(q));
       currentList = found;
       const hints = r.hints.filter((h) => norm(h) !== q);
-      results.replaceChildren(
+      results.replaceChildren(...[
         hints.length ? el('div', { class: 'hint' }, el('span', {}, 'Szukam też:'), chips(hints)) : null,
         matchCats.length ? el('div', { class: 'section-head' }, el('h3', {}, 'Kategorie')) : null,
         matchCats.length ? el('div', { class: 'cats' }, ...matchCats.map(categoryTile)) : null,
@@ -169,7 +169,7 @@
           ? el('div', { class: 'pics' }, ...found.slice(0, 150).map(pictureCard))
           : el('div', { class: 'empty' }, el('span', { class: 'art' }, '🔍'), 'Nic nie znalazłem. Spróbuj innego słowa!',
             chips(window.KSearch.SUGGESTIONS.slice(0, 6))),
-      );
+      ].filter(Boolean));   // replaceChildren zamienia null na napis „null”
     };
     let typing;
     input.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(renderResults, 150); });
@@ -221,6 +221,7 @@
         emoji: '💜', title: 'Ulubione', subtitle: plural(items.length), style: '--tint:#fce7f3;--accent:#db2777', items, tab: 'fav',
       });
     }
+    if (!preview.open) query = '';   // powrót na Start – pusty pasek wyszukiwania
     showHome();
     window.scrollTo(0, 0);
   }
@@ -281,34 +282,19 @@
   // („This website has been blocked from automatically printing”) – dlatego przycisk
   // po stuknięciu jest na chwilę zablokowany. Gdy okno druku się nie pokaże,
   // pod przyciskiem jest link „Otwórz sam obrazek” (tam: Udostępnij → Drukuj albo Ctrl+P).
-  // Safari pozwala stronie wydrukować tylko raz po wczytaniu – każdy następny print() kończy się
-  // komunikatem „This website has been blocked from automatically printing”. Dlatego po wydruku
-  // w Safari aplikacja po cichu się przeładowuje i wraca do tego samego obrazka.
+  // Safari (iPhone, iPad, Mac) pozwala jednej karcie wydrukować tylko raz – każde następne
+  // window.print() kończy się komunikatem „This website has been blocked from automatically printing”
+  // (nie pomaga nawet przeładowanie). Dlatego w Safari pierwszy wydruk idzie od razu, a każdy następny
+  // otwiera stronę druku (druk.html) w nowej karcie – nowa karta ma znów swój „pierwszy” wydruk.
   const ua = navigator.userAgent;
   const IS_WEBKIT = /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR|Firefox|Android)\//.test(ua);
-  const RESTORE_KEY = 'kolorowanki.powrot';
-  let printedThisLoad = false;
+  const PRINTED_KEY = 'kolorowanki.wydrukowano';   // sessionStorage = ta karta (przeżywa przeładowanie)
 
-  function reloadFresh() {
-    sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
-      id: current?.id, random: randomMode, q: query, y: window.scrollY, hash: location.hash,
-    }));
-    location.reload();
-  }
-
-  function restoreAfterReload() {
-    const raw = sessionStorage.getItem(RESTORE_KEY);
-    if (!raw) return false;
-    sessionStorage.removeItem(RESTORE_KEY);
-    try {
-      const st = JSON.parse(raw);
-      query = st.q || '';
-      route();
-      window.scrollTo(0, st.y || 0);
-      const it = st.id && byId.get(st.id);
-      if (it) { randomMode = !!st.random; openPreview(it); }
-      return true;
-    } catch { return false; }
+  function openPrintPage(it) {
+    const src = new URL(it.print || it.full, location.href).href;
+    const url = `druk.html?src=${encodeURIComponent(src)}&t=${encodeURIComponent(it.title || '')}`;
+    const w = window.open(url, '_blank');
+    if (!w) location.href = url;          // okienko zablokowane – otwórz w tej karcie
   }
 
   const btnPrint = $('#btn-print');
@@ -347,28 +333,18 @@
 
   function openImage() {
     if (!current) return;
-    window.open(current.pdfOnly ? current.pdf : new URL(current.full, location.href).href, '_blank', 'noopener');
+    openPrintPage(current);
   }
 
   function printCurrent() {
     if (!current || printLock) return;
     if (!printReady) { toast('⏳ Chwileczkę, obrazek się ładuje…'); return; }
-    if (IS_WEBKIT && printedThisLoad) {
-      // drugi druk bez przeładowania Safari by zablokowało – przeładuj i poproś o jeszcze jedno stuknięcie
-      sessionStorage.setItem('kolorowanki.drukuj-ponownie', '1');
-      reloadFresh();
-      return;
-    }
+    if (IS_WEBKIT && sessionStorage.getItem(PRINTED_KEY)) { openPrintPage(current); return; }
     printLock = true;
-    printedThisLoad = true;
+    if (IS_WEBKIT) sessionStorage.setItem(PRINTED_KEY, '1');
     try { window.print(); } catch { /* zablokowane przez przeglądarkę */ }
     setTimeout(() => { printLock = false; }, 2500);
   }
-
-  // po zamknięciu okna druku w Safari – od razu „świeża” strona, gotowa na następny wydruk
-  window.addEventListener('afterprint', () => {
-    if (IS_WEBKIT && printedThisLoad) setTimeout(reloadFresh, 400);
-  });
 
   // ---------- Zdarzenia ----------
   $('#btn-close').addEventListener('click', closePreview);
@@ -402,13 +378,7 @@
 
   // ---------- Start ----------
   loadCatalog()
-    .then(() => {
-      if (!restoreAfterReload()) route();
-      if (sessionStorage.getItem('kolorowanki.drukuj-ponownie')) {
-        sessionStorage.removeItem('kolorowanki.drukuj-ponownie');
-        setTimeout(() => toast('🖨️ Gotowe! Stuknij „Drukuj” jeszcze raz', 3500), 300);
-      }
-    })
+    .then(route)
     .catch(() => view.replaceChildren(el('div', { class: 'empty' }, el('span', { class: 'art' }, '📡'),
       'Nie mogę wczytać kolorowanek. Połącz się z internetem i spróbuj ponownie.')));
 

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Drukuj kolorowankę</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f5f3ff">
+  <!--
+    Osobna strona druku. Safari pozwala każdej karcie wydrukować tylko raz – następne window.print()
+    kończy się komunikatem „This website has been blocked from automatically printing”.
+    Dlatego kolejne wydruki otwierają tę stronę w nowej karcie, która ma swój „pierwszy” wydruk.
+  -->
+  <style>
+    @font-face { font-family: 'Baloo 2'; font-weight: 400 800; font-display: swap; src: url(fonts/baloo-2-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-024F; }
+    @font-face { font-family: 'Baloo 2'; font-weight: 400 800; font-display: swap; src: url(fonts/baloo-2-latin-wght-normal.woff2) format('woff2'); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; background: #f5f3ff; color: #1e1b4b; font-family: 'Baloo 2', system-ui, sans-serif; touch-action: pan-x pan-y; }
+    main { height: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); }
+    .top { display: flex; align-items: center; gap: 12px; }
+    .back { width: 52px; height: 52px; border: 0; border-radius: 16px; background: #fff; font-size: 28px; font-weight: 800; color: #1e1b4b;
+      box-shadow: 0 10px 30px -12px rgba(76, 52, 180, .35); }
+    h1 { margin: 0; font-size: 1.3rem; line-height: 1.2; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .paper { flex: 1; min-height: 0; background: #fff; border-radius: 28px; position: relative; box-shadow: 0 10px 30px -12px rgba(76, 52, 180, .35); }
+    .paper img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; }
+    #print { border: 0; height: 72px; border-radius: 22px; color: #fff; font: inherit; font-weight: 700; font-size: 1.7rem;
+      background: linear-gradient(120deg, #7c5cff, #ec4899); box-shadow: 0 14px 28px -10px rgba(124, 92, 255, .8); touch-action: manipulation; }
+    #print:disabled { opacity: .6; }
+    #print:active { transform: translateY(2px) scale(.99); }
+    #print-area { display: none; }
+    @media print {
+      @page { size: portrait; margin: 8mm; }
+      html, body { background: #fff !important; height: auto; }
+      main { display: none !important; }
+      #print-area { display: block !important; position: relative; width: 190mm; height: 260mm; margin: 0 auto; overflow: hidden; break-inside: avoid; }
+      #print-area img { position: absolute; left: 0; top: 0; width: 190mm; height: 260mm; object-fit: contain; }
+      #print-area.landscape img { width: 260mm; height: 190mm; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <button class="back" id="back" aria-label="Wróć">‹</button>
+      <h1 id="title">Kolorowanka</h1>
+    </div>
+    <div class="paper"><img id="img" alt="" referrerpolicy="no-referrer"></div>
+    <button id="print" disabled>🖨️ Drukuj</button>
+  </main>
+  <div id="print-area"><img id="pimg" alt="" referrerpolicy="no-referrer"></div>
+  <script>
+    (() => {
+      const p = new URLSearchParams(location.search);
+      const src = p.get('src') || '';
+      // tylko obrazki z http(s) albo z tej strony
+      const url = (() => { try { const u = new URL(src, location.href); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } })();
+      const title = p.get('t') || 'Kolorowanka';
+      document.getElementById('title').textContent = title;
+      document.title = `Drukuj: ${title}`;
+      const img = document.getElementById('img');
+      const pimg = document.getElementById('pimg');
+      const btn = document.getElementById('print');
+      pimg.onload = () => {
+        document.getElementById('print-area').classList.toggle('landscape', pimg.naturalWidth > pimg.naturalHeight * 1.1);
+        btn.disabled = false;
+      };
+      pimg.onerror = () => { btn.textContent = '😕 Nie udało się pobrać'; };
+      if (url) { img.src = url; pimg.src = url; }
+      let lock = false;
+      btn.addEventListener('click', () => {
+        if (lock || btn.disabled) return;
+        lock = true;
+        window.print();                       // od razu w stuknięciu – bez pytania o zgodę
+        setTimeout(() => { lock = false; }, 2500);
+      });
+      document.getElementById('back').addEventListener('click', () => {
+        window.close();                       // karta otwarta z aplikacji
+        setTimeout(() => { location.href = './'; }, 300);   // gdy przeglądarka nie pozwala zamknąć
+      });
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    })();
+  </script>
+</body>
+</html>
