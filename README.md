@@ -40,6 +40,13 @@ Kolory i zaokrąglenia są zdefiniowane jako zmienne na początku `app/style.css
 Drukowanie otwiera systemowe okno druku z samą kolorowanką – zawsze na **jednej** kartce
 (A4 i Letter), dopasowaną do pionowej strony; poziome obrazki są obracane, żeby wypełniły kartkę.
 Obrazek do druku ładuje się już przy otwarciu podglądu, więc Safari nie pyta o zgodę na drukowanie.
+Safari pozwala jednej karcie wydrukować tylko raz (następne próby kończą się komunikatem
+„This website has been blocked from automatically printing”), dlatego w Safari drugi i kolejne
+wydruki otwierają stronę druku `druk.html` w nowej karcie – z dużym przyciskiem **Drukuj**.
+
+**Wyszukiwarka** (`app/search.js`) rozumie odmianę („pieska”), drobne literówki („dinozałr”)
+i odpowiedniki w innych językach – „piesek” znajdzie też „dog”, „Hund”, „chien”.
+Po wylosowaniu kolorowanki przycisk **🎲 Kolejna** losuje następną.
 Obejrzane kolorowanki są zapamiętywane – można je wydrukować także bez internetu.
 
 ## Bot
