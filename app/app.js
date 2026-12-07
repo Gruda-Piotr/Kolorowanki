@@ -322,21 +322,27 @@
   }
 
   function preparePrint(it) {
-    if (it.pdfOnly) { setPrintReady(true); return; }   // drukujemy oryginalny PDF
+    // PDF bez obrazka: drukujemy narysowaną stronę PDF (podgląd w dużej rozdzielczości)
     setPrintReady(false);
     printImg.onload = () => {
       if (current !== it) return;
       // poziomy obrazek obracamy, żeby wypełnił pionową kartkę
       printArea.classList.toggle('landscape', printImg.naturalWidth > printImg.naturalHeight * 1.1);
       const done = () => { if (current === it) setPrintReady(true); };
-      (printImg.decode ? printImg.decode() : Promise.resolve()).then(done, done);   // gotowy do narysowania
+      // gotowy do narysowania (Safari czasem nie kończy decode() – wtedy po 0,8 s i tak gotowe)
+      (printImg.decode ? printImg.decode() : Promise.resolve()).then(done, done);
+      setTimeout(done, 800);
     };
     printImg.onerror = () => {
       if (current !== it) return;
       if (printImg.src !== new URL(it.thumb, location.href).href) printImg.src = it.thumb;   // awaryjnie miniaturka
       else toast('😕 Nie udało się pobrać obrazka');
     };
-    printImg.src = it.full;
+    printImg.src = it.print || it.full;
+    // duży obrazek długo się wczytuje? po 4 s drukujemy ten z podglądu
+    setTimeout(() => {
+      if (current === it && !printReady && printImg.src !== new URL(it.thumb, location.href).href) printImg.src = it.thumb;
+    }, 4000);
   }
 
   function openImage() {
@@ -346,12 +352,6 @@
 
   function printCurrent() {
     if (!current || printLock) return;
-    if (current.pdfOnly) {
-      // PDF otwiera się w przeglądarce – tam: Udostępnij → Drukuj
-      window.open(current.pdf, '_blank', 'noopener');
-      toast('📄 Otwieram PDF – wybierz „Drukuj”', 3500);
-      return;
-    }
     if (!printReady) { toast('⏳ Chwileczkę, obrazek się ładuje…'); return; }
     if (IS_WEBKIT && printedThisLoad) {
       // drugi druk bez przeładowania Safari by zablokowało – przeładuj i poproś o jeszcze jedno stuknięcie
@@ -412,5 +412,15 @@
     .catch(() => view.replaceChildren(el('div', { class: 'empty' }, el('span', { class: 'art' }, '📡'),
       'Nie mogę wczytać kolorowanek. Połącz się z internetem i spróbuj ponownie.')));
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator) {
+    // nowa wersja aplikacji przejmuje stronę → jedno przeładowanie, żeby od razu działała
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded || preview.open) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch(() => {});
+  }
 })();

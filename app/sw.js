@@ -1,5 +1,5 @@
 /* Service worker: aplikacja działa offline, a obejrzane kolorowanki są zapamiętywane. */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'images-v2';   // v2: usuwa zapamiętane błędne odpowiedzi (403) z v1
 const MAX_IMAGES = 300;
@@ -81,8 +81,26 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Reszta aplikacji: pamięć, a jeśli brak – sieć.
+  // Reszta aplikacji (strona, skrypty, style): najpierw sieć – zawsze najnowsza wersja,
+  // bez internetu – zapamiętana kopia. Czcionki i ikony: pamięć (nie zmieniają się).
   if (url.origin === location.origin) {
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
+    if (/\/(fonts|icons)\//.test(url.pathname)) {
+      e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
+      return;
+    }
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL).then((c) => c.put(req, copy));
+        }
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        throw err;
+      }
+    })());
   }
 });

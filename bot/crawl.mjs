@@ -130,14 +130,16 @@ const exists = (f) => access(f).then(() => true, () => false);
 /** PDF bez obrazka: rysuje pierwszą stronę, sprawdza filtrem i zapisuje podgląd do app/previews. */
 async function checkPdf(item) {
   const key = `pdf:${item.pdf}`;
-  const rel = `previews/${item.id}.webp`;
+  const rel = `previews/${item.id}.webp`;            // miniaturka i podgląd
+  const relPrint = `previews/${item.id}-druk.webp`;  // do drukowania (ostra na kartce A4)
   const file = path.join(ROOT, 'app', rel);
+  const filePrint = path.join(ROOT, 'app', relPrint);
   const hit = cache[key];
   if (hit === false) { stats.cached++; return false; }
-  if (hit && typeof hit === 'object' && await exists(file)) {
+  if (hit && typeof hit === 'object' && await exists(file) && await exists(filePrint)) {
     stats.cached++;
     const ok = isLineArt(hit);
-    if (ok) item.thumb = item.full = rel;
+    if (ok) { item.thumb = item.full = rel; item.print = relPrint; }
     return ok;
   }
   let tmp;
@@ -150,7 +152,7 @@ async function checkPdf(item) {
     if (buf.length > MAX_PDF_BYTES || buf.subarray(0, 5).toString() !== '%PDF-') { cache[key] = false; stats.failed++; return false; }
     tmp = await mkdtemp(path.join(os.tmpdir(), 'kpdf-'));
     await writeFile(path.join(tmp, 'a.pdf'), buf);
-    await run('pdftoppm', ['-f', '1', '-l', '1', '-r', '80', '-png', '-singlefile', path.join(tmp, 'a.pdf'), path.join(tmp, 'p')], { timeout: 60000 });
+    await run('pdftoppm', ['-f', '1', '-l', '1', '-r', '150', '-png', '-singlefile', path.join(tmp, 'a.pdf'), path.join(tmp, 'p')], { timeout: 60000 });
     const png = await readFile(path.join(tmp, 'p.png'));
     const m = await measure(png);
     const ok = isLineArt(m);
@@ -162,8 +164,10 @@ async function checkPdf(item) {
       if (!DRY) {
         await mkdir(PREVIEWS, { recursive: true });
         await sharp(png).flatten({ background: '#fff' }).resize({ width: 600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(file);
+        await sharp(png).flatten({ background: '#fff' }).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 85 }).toFile(filePrint);
       }
       item.thumb = item.full = rel;
+      item.print = relPrint;
     } else stats.rejected++;
     return ok;
   } catch (e) {
@@ -625,7 +629,7 @@ async function main() {
   await writeFile(CATALOG, `${JSON.stringify(catalog, null, 1)}\n`);
   // usuń podglądy PDF, których nie ma już w katalogu
   if (!OUT_ARG) {
-    const used = new Set(out.flatMap((c) => c.items.map((i) => i.thumb)));
+    const used = new Set(out.flatMap((c) => c.items.flatMap((i) => [i.thumb, i.print])));
     for (const f of await readdir(PREVIEWS).catch(() => [])) if (!used.has(`previews/${f}`)) await unlink(path.join(PREVIEWS, f));
   }
   log(`✅ Zapisano ${path.relative(ROOT, CATALOG)}: ${catalog.count} kolorowanek`);
