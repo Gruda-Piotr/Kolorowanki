@@ -1,0 +1,1874 @@
+{
+ "_info": "Konfiguracja bota. Kategorie widoczne w aplikacji i źródła kolorowanek. Szczegóły w README.md.",
+ "perQueryLimit": 30,
+ "maxPerCategory": 150,
+ "maxCandidatesPerCategory": 220,
+ "allowedLicenses": [
+  "public domain",
+  "pd",
+  "pdm",
+  "cc0",
+  "cc by",
+  "cc-by",
+  "by",
+  "by-sa",
+  "by-nd",
+  "by-nc",
+  "by-nc-sa",
+  "by-nc-nd",
+  "fal",
+  "free art license"
+ ],
+ "blockedWords": [
+  "nude",
+  "naked",
+  "erotic",
+  "sex",
+  "gore",
+  "blood",
+  "weapon",
+  "gun",
+  "rifle",
+  "nazi",
+  "swastika",
+  "corpse",
+  "war crime",
+  "tattoo",
+  "adult",
+  "dorosl"
+ ],
+ "categories": [
+  {
+   "id": "lego",
+   "name": "Lego",
+   "emoji": "🧱",
+   "priority": -2,
+   "openverse": [
+    "lego coloring page"
+   ],
+   "keywords": [
+    "lego",
+    "ninjago",
+    "duplo",
+    "lego city",
+    "lego friends",
+    "lego star wars",
+    "lego batman",
+    "lego minecraft",
+    "minifig",
+    "minifigur",
+    "klocki lego",
+    "legoland"
+   ]
+  },
+  {
+   "id": "star-wars",
+   "name": "Star Wars",
+   "emoji": "⚔️",
+   "priority": -1,
+   "keywords": [
+    "star wars",
+    "starwars",
+    "gwiezdne wojny",
+    "gwiezdnych wojen",
+    "yoda",
+    "baby yoda",
+    "grogu",
+    "darth",
+    "vader",
+    "dart vader",
+    "skywalker",
+    "luke",
+    "leia",
+    "han solo",
+    "chewbacca",
+    "chewie",
+    "r2d2",
+    "r2 d2",
+    "c3po",
+    "c 3po",
+    "bb8",
+    "bb 8",
+    "stormtrooper",
+    "szturmowiec",
+    "mandalorian",
+    "mandalorianin",
+    "boba fett",
+    "jango",
+    "kylo",
+    "rey",
+    "obi wan",
+    "obi-wan",
+    "kenobi",
+    "anakin",
+    "ahsoka",
+    "jedi",
+    "sith",
+    "miecz swietlny",
+    "lightsaber",
+    "x wing",
+    "tie fighter",
+    "sokol millennium",
+    "millennium falcon",
+    "ewok",
+    "wookie",
+    "droid",
+    "palpatine",
+    "phasma",
+    "grievous",
+    "darth maul",
+    "plo koon",
+    "clone trooper",
+    "krieg der sterne",
+    "guerre des etoiles",
+    "guerra de las galaxias",
+    "guerre stellari",
+    "lichtschwert",
+    "sabre laser"
+   ],
+   "openverse": [
+    "star wars coloring page"
+   ]
+  },
+  {
+   "id": "bajki",
+   "name": "Z bajek i gier",
+   "emoji": "🧸",
+   "priority": 0,
+   "keywords": [
+    "psi patrol",
+    "paw patrol",
+    "kraina lodu",
+    "frozen",
+    "elsa",
+    "anna i elsa",
+    "minecraft",
+    "pokemon",
+    "pikachu",
+    "barbie",
+    "spongebob",
+    "disney",
+    "roblox",
+    "sonic",
+    "among us",
+    "superbohater",
+    "superhero",
+    "spiderman",
+    "spider man",
+    "batman",
+    "superman",
+    "kapitan ameryka",
+    "avengers",
+    "hulk",
+    "pidzamersi",
+    "pj masks",
+    "masza",
+    "krol lew",
+    "lion king",
+    "kung fu panda",
+    "madagaskar",
+    "bluey",
+    "peppa",
+    "swinka peppa",
+    "myszka miki",
+    "mickey",
+    "minnie",
+    "kubus puchatek",
+    "puchatek",
+    "winnie",
+    "smerf",
+    "toy story",
+    "hello kitty",
+    "my little pony",
+    "kucyki pony",
+    "pszczolka maja",
+    "dora",
+    "psi",
+    "stitch",
+    "lilo",
+    "syrenka ariel",
+    "ariel",
+    "kopciuszek",
+    "cinderella",
+    "roszpunka",
+    "rapunzel",
+    "vaiana",
+    "moana",
+    "encanto",
+    "minionki",
+    "minions",
+    "shrek",
+    "sonic",
+    "mario",
+    "luigi",
+    "fortnite",
+    "brawl stars",
+    "lol surprise",
+    "rainbow high",
+    "toca",
+    "pusheen",
+    "molang",
+    "tomek i przyjaciele",
+    "thomas",
+    "strazak sam",
+    "bob budowniczy",
+    "stacyjkowo",
+    "baby shark",
+    "harry potter",
+    "looney",
+    "krolik bugs",
+    "scooby",
+    "zwierzogrod",
+    "zootopia",
+    "nemo",
+    "gdzie jest nemo",
+    "auta mcqueen",
+    "zygzak",
+    "sekretne zycie",
+    "epoki lodowcowej",
+    "epoka lodowcowa",
+    "jake i piraci",
+    "kpop",
+    "k popowe",
+    "plants vs zombie",
+    "paddington",
+    "gumball",
+    "miraculum",
+    "ladybug i czarny kot",
+    "gabby",
+    "kicia kocia",
+    "mis uszatek",
+    "reksio",
+    "bolek i lolek",
+    "dragon ball",
+    "goku",
+    "songoku",
+    "songohan",
+    "bulma",
+    "biedronka i czarny kot",
+    "czarny kot i biedronka",
+    "miraculous",
+    "asterix",
+    "obelix",
+    "clifford",
+    "gabi",
+    "koci domek",
+    "bing",
+    "sula",
+    "kot w butach",
+    "garfield",
+    "tom i jerry",
+    "scooby doo",
+    "pingwiny z madagaskaru",
+    "psi patrol",
+    "bluey",
+    "mario",
+    "pat patrouille",
+    "patrulla canina",
+    "reine des neiges",
+    "eiskonigin",
+    "die eiskonigin",
+    "dessin anime",
+    "cartoon",
+    "zeichentrick",
+    "dibujos animados",
+    "cartoni"
+   ]
+  },
+  {
+   "id": "boze-narodzenie",
+   "name": "Boże Narodzenie",
+   "emoji": "🎄",
+   "priority": 1,
+   "keywords": [
+    "christmas",
+    "xmas",
+    "santa",
+    "boze narodzenie",
+    "boze-narodzenie",
+    "swiateczn",
+    "mikolaj",
+    "choinka",
+    "choinki",
+    "renifer",
+    "reindeer",
+    "gwiazdk",
+    "bombk",
+    "pierniczek",
+    "gingerbread",
+    "weihnacht",
+    "nikolaus",
+    "weihnachtsmann",
+    "tannenbaum",
+    "noel",
+    "pere noel",
+    "sapin",
+    "navidad",
+    "papa noel",
+    "natale",
+    "babbo natale",
+    "renne",
+    "rentier"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "christmas",
+      "pl": "Święta"
+     },
+     {
+      "q": "santa claus",
+      "pl": "Mikołaj"
+     },
+     {
+      "q": "christmas tree",
+      "pl": "Choinka"
+     }
+    ]
+   },
+   "openverse": [
+    "christmas coloring page"
+   ]
+  },
+  {
+   "id": "wielkanoc",
+   "name": "Wielkanoc",
+   "emoji": "🐣",
+   "priority": 1,
+   "keywords": [
+    "easter",
+    "wielkan",
+    "pisank",
+    "zajaczek wielk",
+    "kurczaczek",
+    "baranek",
+    "ostern",
+    "osterhase",
+    "osterei",
+    "paques",
+    "lapin de paques",
+    "pascua",
+    "huevo de pascua",
+    "pasqua",
+    "easter egg",
+    "easter bunny"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "easter egg",
+      "pl": "Pisanka"
+     },
+     {
+      "q": "easter bunny",
+      "pl": "Zajączek"
+     }
+    ]
+   },
+   "openverse": [
+    "easter coloring page"
+   ]
+  },
+  {
+   "id": "halloween",
+   "name": "Halloween",
+   "emoji": "🎃",
+   "priority": 1,
+   "keywords": [
+    "halloween",
+    "pumpkin",
+    "dynia",
+    "dynie",
+    "duszek",
+    "ghost",
+    "czarownic",
+    "witch",
+    "kurbis",
+    "gespenst",
+    "hexe",
+    "citrouille",
+    "fantome",
+    "sorciere",
+    "calabaza",
+    "fantasma",
+    "bruja",
+    "zucca",
+    "strega"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "halloween pumpkin",
+      "pl": "Dynia"
+     },
+     {
+      "q": "halloween",
+      "pl": "Halloween"
+     }
+    ]
+   },
+   "openverse": [
+    "halloween coloring page"
+   ]
+  },
+  {
+   "id": "pory-roku",
+   "name": "Pory roku",
+   "emoji": "🍂",
+   "priority": 2,
+   "keywords": [
+    "jesien",
+    "autumn",
+    "zima",
+    "zimow",
+    "winter",
+    "snowman",
+    "balwan",
+    "wiosna",
+    "wiosen",
+    "spring",
+    "lato",
+    "letni",
+    "summer",
+    "snieg",
+    "snow",
+    "parasol",
+    "umbrella",
+    "herbst",
+    "fruhling",
+    "sommer",
+    "schneemann",
+    "automne",
+    "hiver",
+    "printemps",
+    "ete",
+    "bonhomme de neige",
+    "otono",
+    "invierno",
+    "primavera",
+    "verano",
+    "autunno",
+    "inverno",
+    "estate"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "snowman",
+      "pl": "Bałwanek"
+     },
+     {
+      "q": "autumn leaves",
+      "pl": "Jesień"
+     },
+     {
+      "q": "winter",
+      "pl": "Zima"
+     }
+    ]
+   },
+   "openverse": [
+    "snowman coloring page",
+    "autumn coloring page"
+   ]
+  },
+  {
+   "id": "fantazja",
+   "name": "Jednorożce i smoki",
+   "emoji": "🦄",
+   "priority": 2,
+   "keywords": [
+    "unicorn",
+    "jednoroz",
+    "dragon",
+    "smok",
+    "fairy",
+    "wrozk",
+    "mermaid",
+    "syrenk",
+    "pegaz",
+    "pegasus",
+    "einhorn",
+    "drache",
+    "fee",
+    "meerjungfrau",
+    "licorne",
+    "sirene",
+    "unicornio",
+    "hada",
+    "sirena",
+    "unicorno",
+    "drago",
+    "fata"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "unicorn",
+      "pl": "Jednorożec"
+     },
+     {
+      "q": "dragon",
+      "pl": "Smok"
+     },
+     {
+      "q": "fairy",
+      "pl": "Wróżka"
+     },
+     {
+      "q": "mermaid",
+      "pl": "Syrenka"
+     }
+    ]
+   },
+   "openverse": [
+    "unicorn coloring page",
+    "dragon coloring page"
+   ]
+  },
+  {
+   "id": "ksiezniczki",
+   "name": "Księżniczki i zamki",
+   "emoji": "👑",
+   "priority": 2,
+   "keywords": [
+    "princess",
+    "ksiezniczk",
+    "castle",
+    "zamek",
+    "zamki",
+    "krolewn",
+    "queen",
+    "knight",
+    "rycerz",
+    "crown",
+    "korona",
+    "prinzessin",
+    "schloss",
+    "ritter",
+    "burg",
+    "princesse",
+    "chateau",
+    "chevalier",
+    "princesa",
+    "castillo",
+    "caballero",
+    "principessa",
+    "castello",
+    "cavaliere"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "princess",
+      "pl": "Księżniczka"
+     },
+     {
+      "q": "castle",
+      "pl": "Zamek"
+     },
+     {
+      "q": "knight",
+      "pl": "Rycerz"
+     }
+    ]
+   },
+   "openverse": [
+    "princess coloring page",
+    "castle coloring page"
+   ]
+  },
+  {
+   "id": "dinozaury",
+   "name": "Dinozaury",
+   "emoji": "🦕",
+   "priority": 2,
+   "keywords": [
+    "dino",
+    "tyranno",
+    "t-rex",
+    "trex",
+    "triceratops",
+    "stegozaur",
+    "pterodakt",
+    "pterodact",
+    "stegosaur",
+    "brontosaur",
+    "diplodok",
+    "raptor",
+    "dinosaurier",
+    "dinosaure",
+    "dinosaurio",
+    "dinosauro"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "dinosaur",
+      "pl": "Dinozaur"
+     },
+     {
+      "q": "tyrannosaurus",
+      "pl": "Tyranozaur"
+     },
+     {
+      "q": "triceratops",
+      "pl": "Triceratops"
+     },
+     {
+      "q": "fossil life restoration",
+      "pl": "Prehistoryczne zwierzę"
+     }
+    ]
+   },
+   "openverse": [
+    "dinosaur coloring page"
+   ]
+  },
+  {
+   "id": "domowe",
+   "name": "Pieski i kotki",
+   "emoji": "🐶",
+   "priority": 3,
+   "keywords": [
+    "dog",
+    "pies",
+    "piesek",
+    "pieski",
+    "psy",
+    "psem",
+    "szczeni",
+    "puppy",
+    "puppies",
+    "cat",
+    "kot",
+    "kitten",
+    "hamster",
+    "chomik",
+    "zwierzeta-domowe",
+    "zwierzeta domowe",
+    "pets",
+    "kotek",
+    "kotki",
+    "koty",
+    "kotow",
+    "kotka",
+    "koteczek",
+    "hund",
+    "katze",
+    "kätzchen",
+    "welpe",
+    "chien",
+    "chat",
+    "chaton",
+    "chiot",
+    "perro",
+    "gato",
+    "gatito",
+    "cachorro",
+    "cane",
+    "gatto",
+    "gattino",
+    "cucciolo"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "dog",
+      "pl": "Piesek"
+     },
+     {
+      "q": "cat",
+      "pl": "Kotek"
+     },
+     {
+      "q": "puppy",
+      "pl": "Szczeniak"
+     }
+    ]
+   },
+   "openverse": [
+    "dog coloring page",
+    "cat coloring page"
+   ]
+  },
+  {
+   "id": "farma",
+   "name": "Na wsi",
+   "emoji": "🐄",
+   "priority": 3,
+   "keywords": [
+    "farm",
+    "farma",
+    "wiejsk",
+    "cow",
+    "krowa",
+    "krowy",
+    "krowk",
+    "horse",
+    "konie",
+    "konik",
+    "pony",
+    "kucyk",
+    "pig",
+    "swini",
+    "swinka",
+    "sheep",
+    "owca",
+    "owiec",
+    "owiecz",
+    "chicken",
+    "kura",
+    "kurka",
+    "kurczak",
+    "goat",
+    "koza",
+    "duck",
+    "kaczk",
+    "rooster",
+    "kogut",
+    "donkey",
+    "osiol",
+    "osiolek",
+    "bauernhof",
+    "kuh",
+    "pferd",
+    "schwein",
+    "schaf",
+    "ferme",
+    "vache",
+    "cheval",
+    "cochon",
+    "mouton",
+    "granja",
+    "vaca",
+    "caballo",
+    "cerdo",
+    "oveja",
+    "fattoria",
+    "mucca",
+    "cavallo",
+    "maiale",
+    "pecora",
+    "tractor",
+    "traktor",
+    "tracteur",
+    "trattore"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "cow",
+      "pl": "Krówka"
+     },
+     {
+      "q": "horse",
+      "pl": "Konik"
+     },
+     {
+      "q": "pig",
+      "pl": "Świnka"
+     },
+     {
+      "q": "sheep",
+      "pl": "Owieczka"
+     },
+     {
+      "q": "chicken",
+      "pl": "Kurka"
+     }
+    ]
+   },
+   "openverse": [
+    "farm animals coloring page",
+    "horse coloring page"
+   ]
+  },
+  {
+   "id": "dzikie",
+   "name": "Dzikie zwierzęta",
+   "emoji": "🦁",
+   "priority": 3,
+   "keywords": [
+    "lion",
+    "lew",
+    "lwy",
+    "elephant",
+    "slon",
+    "giraffe",
+    "zyraf",
+    "monkey",
+    "malp",
+    "tiger",
+    "tygrys",
+    "zebra",
+    "bear",
+    "misi",
+    "niedzwied",
+    "fox",
+    "lisek",
+    "lisy",
+    "wolf",
+    "wilk",
+    "hedgehog",
+    "jezyk",
+    "jeze",
+    "deer",
+    "jelen",
+    "sarna",
+    "sarenk",
+    "rabbit",
+    "krolik",
+    "zajac",
+    "squirrel",
+    "wiewior",
+    "panda",
+    "koala",
+    "kangur",
+    "kangaroo",
+    "hippo",
+    "hipopotam",
+    "crocodile",
+    "krokodyl",
+    "snake",
+    "waz",
+    "frog",
+    "zaba",
+    "zabk",
+    "turtle",
+    "zolw",
+    "animal",
+    "zwierz",
+    "lowe",
+    "elefant",
+    "affe",
+    "girafe",
+    "singe",
+    "tigre",
+    "leon",
+    "elefante",
+    "jirafa",
+    "mono",
+    "leone",
+    "giraffa",
+    "scimmia",
+    "ours",
+    "oso",
+    "orso",
+    "fuchs",
+    "renard",
+    "zorro",
+    "volpe"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "lion",
+      "pl": "Lew"
+     },
+     {
+      "q": "elephant",
+      "pl": "Słoń"
+     },
+     {
+      "q": "bear",
+      "pl": "Miś"
+     },
+     {
+      "q": "giraffe",
+      "pl": "Żyrafa"
+     },
+     {
+      "q": "fox",
+      "pl": "Lisek"
+     },
+     {
+      "q": "rabbit",
+      "pl": "Zajączek"
+     },
+     {
+      "q": "frog",
+      "pl": "Żabka"
+     }
+    ]
+   },
+   "openverse": [
+    "animal coloring page",
+    "zoo animals coloring page"
+   ]
+  },
+  {
+   "id": "morze",
+   "name": "Morze i ocean",
+   "emoji": "🐠",
+   "priority": 3,
+   "keywords": [
+    "fish",
+    "ryba",
+    "rybk",
+    "ryby",
+    "dolphin",
+    "delfin",
+    "whale",
+    "wieloryb",
+    "shark",
+    "rekin",
+    "octopus",
+    "osmiornic",
+    "crab",
+    "krab",
+    "ocean",
+    "morze",
+    "morsk",
+    "seahorse",
+    "jellyfish",
+    "meduz",
+    "starfish",
+    "rozgwiazd",
+    "fisch",
+    "wal",
+    "meer",
+    "ozean",
+    "poisson",
+    "dauphin",
+    "baleine",
+    "mer",
+    "pez",
+    "peces",
+    "ballena",
+    "pesce",
+    "delfino",
+    "balena",
+    "mare"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "fish",
+      "pl": "Rybka"
+     },
+     {
+      "q": "dolphin",
+      "pl": "Delfin"
+     },
+     {
+      "q": "whale",
+      "pl": "Wieloryb"
+     },
+     {
+      "q": "octopus",
+      "pl": "Ośmiornica"
+     }
+    ]
+   },
+   "openverse": [
+    "ocean animals coloring page",
+    "fish coloring page"
+   ]
+  },
+  {
+   "id": "ptaki",
+   "name": "Ptaki",
+   "emoji": "🦉",
+   "priority": 3,
+   "keywords": [
+    "bird",
+    "ptak",
+    "ptaszek",
+    "ptaszk",
+    "owl",
+    "sowa",
+    "sowy",
+    "sowk",
+    "parrot",
+    "papug",
+    "penguin",
+    "pingwin",
+    "eagle",
+    "orzel",
+    "swan",
+    "labedz",
+    "flamingo",
+    "flaming",
+    "stork",
+    "bocian",
+    "vogel",
+    "eule",
+    "oiseau",
+    "hibou",
+    "pajaro",
+    "ave",
+    "buho",
+    "uccello",
+    "gufo"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "bird",
+      "pl": "Ptaszek"
+     },
+     {
+      "q": "owl",
+      "pl": "Sowa"
+     },
+     {
+      "q": "penguin",
+      "pl": "Pingwin"
+     },
+     {
+      "q": "parrot",
+      "pl": "Papuga"
+     }
+    ]
+   },
+   "openverse": [
+    "bird coloring page",
+    "owl coloring page"
+   ]
+  },
+  {
+   "id": "owady",
+   "name": "Motyle i owady",
+   "emoji": "🦋",
+   "priority": 3,
+   "keywords": [
+    "butterfl",
+    "motyl",
+    "insect",
+    "owad",
+    "bee",
+    "pszczol",
+    "ladybug",
+    "biedronk",
+    "mrowk",
+    "spider",
+    "pajak",
+    "dragonfly",
+    "wazk",
+    "snail",
+    "slimak",
+    "caterpillar",
+    "gasienic",
+    "schmetterling",
+    "biene",
+    "marienkafer",
+    "insekt",
+    "papillon",
+    "abeille",
+    "coccinelle",
+    "mariposa",
+    "abeja",
+    "mariquita",
+    "farfalla",
+    "coccinella"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "butterfly",
+      "pl": "Motylek"
+     },
+     {
+      "q": "insect",
+      "pl": "Owad"
+     },
+     {
+      "q": "bee",
+      "pl": "Pszczółka"
+     },
+     {
+      "q": "ladybug",
+      "pl": "Biedronka"
+     }
+    ]
+   },
+   "openverse": [
+    "butterfly coloring page",
+    "insect coloring page"
+   ]
+  },
+  {
+   "id": "pojazdy",
+   "name": "Pojazdy",
+   "emoji": "🚗",
+   "priority": 3,
+   "keywords": [
+    "car",
+    "cars",
+    "auto",
+    "autka",
+    "samoch",
+    "truck",
+    "ciezarow",
+    "autobus",
+    "train",
+    "pociag",
+    "lokomotyw",
+    "tractor",
+    "traktor",
+    "fire engine",
+    "fire-truck",
+    "wozy strazackie",
+    "police car",
+    "radiowoz",
+    "ambulans",
+    "ambulance",
+    "plane",
+    "samolot",
+    "helicopter",
+    "helikopter",
+    "ship",
+    "statek",
+    "statki",
+    "boat",
+    "lodz",
+    "lodk",
+    "bike",
+    "bicycle",
+    "rower",
+    "motocykl",
+    "motorcycle",
+    "koparka",
+    "excavator",
+    "vehicle",
+    "pojazd",
+    "transport",
+    "lkw",
+    "zug",
+    "flugzeug",
+    "feuerwehrauto",
+    "voiture",
+    "camion",
+    "avion",
+    "bateau",
+    "coche",
+    "tren",
+    "barco",
+    "macchina",
+    "treno",
+    "aereo",
+    "nave",
+    "bus",
+    "hubschrauber"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "car",
+      "pl": "Samochód"
+     },
+     {
+      "q": "truck",
+      "pl": "Ciężarówka"
+     },
+     {
+      "q": "train",
+      "pl": "Pociąg"
+     },
+     {
+      "q": "airplane",
+      "pl": "Samolot"
+     },
+     {
+      "q": "ship",
+      "pl": "Statek"
+     },
+     {
+      "q": "tractor",
+      "pl": "Traktor"
+     }
+    ]
+   },
+   "openverse": [
+    "car coloring page",
+    "truck coloring page"
+   ]
+  },
+  {
+   "id": "kosmos",
+   "name": "Kosmos",
+   "emoji": "🚀",
+   "priority": 3,
+   "keywords": [
+    "space",
+    "kosmos",
+    "kosmicz",
+    "rocket",
+    "rakiet",
+    "astronaut",
+    "planet",
+    "ufo",
+    "alien",
+    "ksiezyc",
+    "moon",
+    "weltraum",
+    "rakete",
+    "astronaute",
+    "espace",
+    "fusee",
+    "espacio",
+    "cohete",
+    "astronauta",
+    "spazio",
+    "razzo"
+   ],
+   "commons": {
+    "categories": [
+     {
+      "name": "Coloring pages of NASA",
+      "pl": "Kosmos",
+      "depth": 1
+     }
+    ],
+    "search": [
+     {
+      "q": "rocket",
+      "pl": "Rakieta"
+     },
+     {
+      "q": "astronaut",
+      "pl": "Astronauta"
+     }
+    ]
+   },
+   "openverse": [
+    "space coloring page",
+    "rocket coloring page"
+   ]
+  },
+  {
+   "id": "roboty",
+   "name": "Roboty",
+   "emoji": "🤖",
+   "priority": 3,
+   "keywords": [
+    "robot",
+    "cyborg"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "robot",
+      "pl": "Robot"
+     }
+    ]
+   },
+   "openverse": [
+    "robot coloring page"
+   ]
+  },
+  {
+   "id": "przyroda",
+   "name": "Kwiaty i drzewa",
+   "emoji": "🌸",
+   "priority": 4,
+   "keywords": [
+    "flower",
+    "kwiat",
+    "kwiatk",
+    "rose",
+    "roza",
+    "roze",
+    "tulip",
+    "tulipan",
+    "sunflower",
+    "slonecznik",
+    "tree",
+    "drzew",
+    "leaf",
+    "leaves",
+    "lisc",
+    "lisci",
+    "mushroom",
+    "grzyb",
+    "garden",
+    "ogrod",
+    "nature",
+    "przyrod",
+    "rosliny",
+    "plant",
+    "blume",
+    "baum",
+    "fleur",
+    "arbre",
+    "flor",
+    "arbol",
+    "fiore",
+    "albero",
+    "blatt",
+    "feuille",
+    "hoja",
+    "foglia"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "flower",
+      "pl": "Kwiatek"
+     },
+     {
+      "q": "tree",
+      "pl": "Drzewo"
+     },
+     {
+      "q": "mushroom",
+      "pl": "Grzybek"
+     },
+     {
+      "q": "leaf",
+      "pl": "Listek"
+     }
+    ]
+   },
+   "openverse": [
+    "flower coloring page",
+    "tree coloring page"
+   ]
+  },
+  {
+   "id": "jedzenie",
+   "name": "Owoce i słodycze",
+   "emoji": "🍎",
+   "priority": 4,
+   "keywords": [
+    "fruit",
+    "owoc",
+    "apple",
+    "jablk",
+    "banana",
+    "banan",
+    "strawberr",
+    "truskawk",
+    "vegetable",
+    "warzyw",
+    "carrot",
+    "marchew",
+    "food",
+    "jedzeni",
+    "cake",
+    "tort",
+    "ciast",
+    "ice cream",
+    "ice-cream",
+    "lody",
+    "lodow",
+    "candy",
+    "slodycz",
+    "cupcake",
+    "babeczk",
+    "pizza",
+    "obst",
+    "apfel",
+    "kuchen",
+    "pomme",
+    "gateau",
+    "fruta",
+    "manzana",
+    "pastel",
+    "frutta",
+    "mela",
+    "torta",
+    "eis",
+    "glace",
+    "helado",
+    "gelato"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "fruit",
+      "pl": "Owoce"
+     },
+     {
+      "q": "vegetables",
+      "pl": "Warzywa"
+     },
+     {
+      "q": "cake",
+      "pl": "Tort"
+     }
+    ]
+   },
+   "openverse": [
+    "fruit coloring page",
+    "food coloring page"
+   ]
+  },
+  {
+   "id": "sport",
+   "name": "Sport i zabawki",
+   "emoji": "⚽",
+   "priority": 4,
+   "keywords": [
+    "sport",
+    "football",
+    "soccer",
+    "pilka",
+    "pilki",
+    "pilkarz",
+    "basketball",
+    "koszykow",
+    "tennis",
+    "tenis",
+    "narty",
+    "skate",
+    "toy",
+    "zabawk",
+    "doll",
+    "lalk",
+    "teddy",
+    "plac zabaw",
+    "playground",
+    "fussball",
+    "ballon",
+    "futbol",
+    "pelota",
+    "calcio",
+    "palla",
+    "jouet",
+    "spielzeug",
+    "juguete",
+    "giocattolo"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "football soccer",
+      "pl": "Piłka"
+     },
+     {
+      "q": "toys",
+      "pl": "Zabawki"
+     }
+    ]
+   },
+   "openverse": [
+    "sport coloring page",
+    "toys coloring page"
+   ]
+  },
+  {
+   "id": "zawody",
+   "name": "Zawody",
+   "emoji": "👩‍🚒",
+   "priority": 4,
+   "keywords": [
+    "firefighter",
+    "strazak",
+    "doctor",
+    "lekarz",
+    "nurse",
+    "pielegniark",
+    "policeman",
+    "policjant",
+    "teacher",
+    "nauczyciel",
+    "chef",
+    "kucharz",
+    "farmer",
+    "rolnik",
+    "builder",
+    "budowlan",
+    "zawod",
+    "profession",
+    "occupation",
+    "community helper",
+    "feuerwehrmann",
+    "arzt",
+    "polizist",
+    "pompier",
+    "medecin",
+    "policier",
+    "bombero",
+    "medico",
+    "policia",
+    "pompiere",
+    "dottore",
+    "poliziotto"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "firefighter",
+      "pl": "Strażak"
+     },
+     {
+      "q": "doctor",
+      "pl": "Lekarz"
+     }
+    ]
+   },
+   "openverse": [
+    "community helpers coloring page"
+   ]
+  },
+  {
+   "id": "mandale",
+   "name": "Mandale i wzory",
+   "emoji": "🌀",
+   "priority": 4,
+   "keywords": [
+    "mandal",
+    "pattern",
+    "wzorki",
+    "geometr",
+    "doodle",
+    "zentangle",
+    "ornament",
+    "muster",
+    "motif",
+    "patron",
+    "modello"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "mandala",
+      "pl": "Mandala"
+     },
+     {
+      "q": "pattern",
+      "pl": "Wzorek"
+     }
+    ]
+   },
+   "openverse": [
+    "mandala coloring page"
+   ]
+  },
+  {
+   "id": "litery",
+   "name": "Literki",
+   "emoji": "🔤",
+   "priority": 4,
+   "keywords": [
+    "alphabet",
+    "alfabet",
+    "letter",
+    "literk",
+    "litery",
+    "abc",
+    "buchstabe",
+    "lettre",
+    "letra",
+    "lettera",
+    "abecedario",
+    "alfabeto"
+   ],
+   "commons": {
+    "categories": [
+     {
+      "name": "Classic alphabet at coloring-pages-for-kids-boys-dotcom",
+      "pl": "Literka",
+      "depth": 0
+     }
+    ],
+    "search": [
+     {
+      "q": "alphabet letter",
+      "pl": "Literka"
+     }
+    ]
+   },
+   "openverse": [
+    "alphabet coloring page"
+   ]
+  },
+  {
+   "id": "cyferki",
+   "name": "Cyferki",
+   "emoji": "🔢",
+   "priority": 4,
+   "keywords": [
+    "number",
+    "numer",
+    "cyfr",
+    "cyferk",
+    "liczb",
+    "counting",
+    "liczeni",
+    "math",
+    "matemat",
+    "zahl",
+    "zahlen",
+    "chiffre",
+    "nombre",
+    "numero",
+    "numeri",
+    "numeros"
+   ],
+   "commons": {
+    "search": [
+     {
+      "q": "number",
+      "pl": "Cyferka"
+     }
+    ]
+   },
+   "openverse": [
+    "numbers coloring page"
+   ]
+  },
+  {
+   "id": "flagi",
+   "name": "Flagi",
+   "emoji": "🏳️",
+   "priority": 1,
+   "keywords": [
+    "flag",
+    "flaga",
+    "flagi",
+    "flag",
+    "flagge",
+    "fahne",
+    "drapeau",
+    "bandera",
+    "bandiera"
+   ],
+   "commons": {
+    "categories": [
+     {
+      "name": "Coloring pages of national flags",
+      "pl": "Flaga",
+      "depth": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "rozne",
+   "name": "Różne",
+   "emoji": "🎨",
+   "priority": 9,
+   "keywords": [],
+   "commons": {
+    "categories": [
+     {
+      "name": "Biodiversity Heritage Library: Color Our Collections",
+      "pl": "Obrazek",
+      "depth": 1
+     }
+    ],
+    "search": [
+     {
+      "q": "house",
+      "pl": "Domek"
+     }
+    ]
+   }
+  }
+ ],
+ "_webInfo": "Strony WWW z kolorowankami. Bot przegląda stronę startową i podstrony (w obrębie 'include'), zbiera obrazki, przypisuje je do kategorii po słowach kluczowych (adres, opis), sprawdza, że są czarno-białe, i zapisuje LINK do obrazka na stronie źródłowej (nie kopiuje plików). Respektuje robots.txt. Pinterest pominięty: jego regulamin i robots.txt zabraniają automatycznego pobierania.",
+ "web": [
+  {
+   "name": "Easy Drawing Guides (EN)",
+   "start": [
+    "https://easydrawingguides.com/coloring-pages"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "We Are Teachers (EN)",
+   "start": [
+    "https://www.weareteachers.com/coloring-pages/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Cute Coloring Pages For Kids (EN)",
+   "start": [
+    "https://www.cutecoloringpagesforkids.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Coloring Nation (EN)",
+   "start": [
+    "https://www.coloringnation.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "DLTK Kids (EN)",
+   "start": [
+    "https://www.dltk-kids.com/coloring.htm"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Coloring All (EN)",
+   "start": [
+    "https://www.coloringall.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Coloring Pages 101 (EN)",
+   "start": [
+    "https://www.coloringpages101.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Print Color Fun (EN)",
+   "start": [
+    "https://printcolorfun.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Twisty Noodle (EN)",
+   "start": [
+    "https://www.twistynoodle.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Pass Education (FR)",
+   "start": [
+    "https://www.pass-education.fr/coloriages-gratuits/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Momes (FR)",
+   "start": [
+    "https://www.momes.net/coloriages"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Guia Infantil (ES)",
+   "start": [
+    "https://www.guiainfantil.com/galerias/dibujos-para-colorear/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Yo Dibujo (ES)",
+   "start": [
+    "https://www.yodibujo.es/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Pekegifs (ES)",
+   "start": [
+    "https://www.pekegifs.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Kidsweb (DE)",
+   "start": [
+    "https://www.kidsweb.de/ausmalbilder.html"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Ausmalbilder Gratis (DE)",
+   "start": [
+    "https://www.ausmalbildergratis.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Disegni da colorare (IT)",
+   "start": [
+    "https://www.disegnidacolorare.it/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Kolorowanki.net.pl (PL)",
+   "start": [
+    "https://kolorowanki.net.pl/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Moje Kolorowanki (PL)",
+   "start": [
+    "https://www.mojekolorowanki.pl/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 25,
+   "defaultCategory": "rozne"
+  }
+ ]
+}
