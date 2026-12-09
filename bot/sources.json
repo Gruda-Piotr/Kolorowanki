@@ -39,6 +39,29 @@
  ],
  "categories": [
   {
+   "id": "lego",
+   "name": "Lego",
+   "emoji": "🧱",
+   "priority": -2,
+   "openverse": [
+    "lego coloring page"
+   ],
+   "keywords": [
+    "lego",
+    "ninjago",
+    "duplo",
+    "lego city",
+    "lego friends",
+    "lego star wars",
+    "lego batman",
+    "lego minecraft",
+    "minifig",
+    "minifigur",
+    "klocki lego",
+    "legoland"
+   ]
+  },
+  {
    "id": "star-wars",
    "name": "Star Wars",
    "emoji": "⚔️",
@@ -191,7 +214,6 @@
     "bob budowniczy",
     "stacyjkowo",
     "baby shark",
-    "lego",
     "harry potter",
     "looney",
     "krolik bugs",
@@ -1823,6 +1845,102 @@
    ],
    "maxPages": 40,
    "defaultCategory": "rozne"
+  },
+  {
+   "name": "Lego – Świat Kolorowanek",
+   "start": [
+    "https://www.swiatkolorowanek.pl/?s=lego"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – e-kolorowanki",
+   "start": [
+    "https://www.e-kolorowanki.eu/?s=lego"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – Kolorowanka.fun",
+   "start": [
+    "https://kolorowanka.fun/?s=lego"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – Coloring.ws (EN)",
+   "start": [
+    "https://www.coloring.ws/"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – Best Coloring Pages For Kids (EN)",
+   "start": [
+    "https://www.bestcoloringpagesforkids.com/?s=lego"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – Coloring Home (EN)",
+   "start": [
+    "https://coloringhome.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – Malvorlagen-Bilder (DE)",
+   "start": [
+    "https://www.malvorlagen-bilder.de/?s=lego"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
+  },
+  {
+   "name": "Lego – Supercoloring (EN)",
+   "start": [
+    "https://www.supercoloring.com/coloring-pages"
+   ],
+   "include": [
+    "/"
+   ],
+   "match": "lego",
+   "matchCategory": "lego",
+   "maxPages": 40
   }
  ]
 }

@@ -79,7 +79,8 @@
     ['owoce', 'jedzenie', 'owoc', 'fruit', 'obst', 'fruta', 'frutta', 'jablk', 'apple', 'apfel', 'pomme', 'manzana', 'mela', 'banan', 'truskaw', 'strawberr', 'gruszk', 'pear'],
     ['słodycze', 'jedzenie', 'slodycz', 'cukier', 'candy', 'sweet', 'lody', 'ice cream', 'eis$', 'glace', 'helado', 'gelato', 'tort', 'ciast', 'cake', 'kuchen', 'gateau', 'pastel', 'babeczk', 'cupcake', 'donut', 'paczek'],
     ['piłka', 'sport', 'pilk', 'ball$', 'balls$', 'football', 'soccer', 'fussball', 'ballon', 'futbol', 'pelota', 'calcio', 'sport'],
-    ['zabawki', 'sport', 'zabawk', 'toy', 'spielzeug', 'jouet', 'juguete', 'giocattol', 'lalk', 'doll', 'puppe', 'poupee', 'muneca', 'bambola', 'klock', 'lego'],
+    ['zabawki', 'sport', 'zabawk', 'toy', 'spielzeug', 'jouet', 'juguete', 'giocattol', 'lalk', 'doll', 'puppe', 'poupee', 'muneca', 'bambola', 'klock'],
+    ['lego', 'lego', 'lego', 'ninjago', 'duplo', 'minifig', 'klocki lego'],
     ['zawody', 'zawody', 'zawod', 'lekarz', 'doctor', 'arzt', 'medecin', 'medico', 'kucharz', 'chef', 'koch', 'cuisinier', 'nauczyc', 'teacher', 'lehrer'],
     ['mandala', 'mandale', 'mandal', 'wzor', 'pattern', 'muster', 'zentangle', 'ornament', 'doodle'],
     ['literki', 'litery', 'liter', 'alfabet', 'alphabet', 'letter', 'buchstabe', 'lettre', 'letra', 'lettera', 'abc'],
@@ -145,7 +146,7 @@
   }
 
   // Kategorie, w których każdy obrazek pasuje do hasła (szukasz „dinozaur” – dostajesz wszystkie dinozaury).
-  const WHOLE = new Set(['dinozaury', 'star-wars', 'mandale', 'litery', 'cyferki', 'flagi', 'halloween', 'wielkanoc', 'boze-narodzenie', 'kosmos', 'roboty']);
+  const WHOLE = new Set(['lego', 'dinozaury', 'star-wars', 'mandale', 'litery', 'cyferki', 'flagi', 'halloween', 'wielkanoc', 'boze-narodzenie', 'kosmos', 'roboty']);
 
   const wordStart = (hay, w) => hay.includes(` ${w}`);
 

@@ -419,6 +419,10 @@ async function fromWebsite(site, cats, cfg) {
   const pdfForImage = new Map();
   const origin = new URL(site.start[0]).origin;
   const include = site.include || [new URL(site.start[0]).pathname];
+  // „match”: tylko podstrony, których adres pasuje (np. „lego”) – stamtąd obrazki trafiają
+  // do kategorii „matchCategory”, choćby ich podpis nie mówił, co przedstawiają.
+  const match = site.match ? new RegExp(site.match, 'i') : null;
+  const matches = (u) => !match || match.test(decodeURIComponent(u.pathname + u.search));
   let pages = 0;
 
   while (queue.length && pages < (MAX_PAGES || site.maxPages || 40)) {
@@ -441,6 +445,7 @@ async function fromWebsite(site, cats, cfg) {
         const u = new URL(decodeEntities(m[1]), pageUrl);
         if (u.origin !== origin || IMG_EXT.test(u.pathname)) continue;
         if (!include.some((p) => u.pathname.startsWith(p))) continue;
+        if (!matches(u)) continue;
         if (/\/(tag|author|wp-admin|wp-login|feed|comment|szukaj|search|koszyk|cart|account|privacy|polityka|regulamin|kontakt|contact)/i.test(u.pathname)) continue;
         if (!seenPages.has(u.href)) queue.push(u.href);
       } catch { /* zły adres */ }
@@ -464,7 +469,9 @@ async function fromWebsite(site, cats, cfg) {
       });
       return full;
     };
-    const pickCat = (text) => classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
+    const pageMatches = match && matches(new URL(pageUrl));
+    if (match && !pageMatches) continue;                              // strona spoza tematu – bez obrazków
+    const pickCat = (text) => (pageMatches && site.matchCategory) || classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
 
     // obrazki
     for (const m of html.matchAll(/<img\s[^>]*>/gi)) {

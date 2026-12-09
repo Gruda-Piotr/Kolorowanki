@@ -1,5 +1,5 @@
 /* Service worker: aplikacja działa offline, a obejrzane kolorowanki są zapamiętywane. */
-const VERSION = 'v11';
+const VERSION = 'v12';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'images-v2';   // v2: usuwa zapamiętane błędne odpowiedzi (403) z v1
 const MAX_IMAGES = 300;
