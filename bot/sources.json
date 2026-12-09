@@ -1854,7 +1854,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1866,7 +1866,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1878,7 +1878,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1890,7 +1890,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1902,7 +1902,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1914,7 +1914,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1926,7 +1926,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   },
@@ -1938,7 +1938,7 @@
    "include": [
     "/"
    ],
-   "match": "lego",
+   "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
   }
