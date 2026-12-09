@@ -72,7 +72,8 @@ Wymaga Node.js 18+ i `npm install` (biblioteka `sharp` do analizy obrazków).
    Pinterest jest pominięty: jego regulamin i `robots.txt` zabraniają automatycznego pobierania.
    psipark.pl i colorconfetti.com blokują roboty w `robots.txt`, więc bot je omija.
    Źródła zagraniczne: coloring.ws, coloringhome.com, bestcoloringpagesforkids.com, supercoloring.com,
-   hellokids.com (EN), malvorlagen-bilder.de, ausmalbilder.info (DE). Crayola, Mimi Panda i Hugo l'escargot
+   hellokids.com, easydrawingguides.com, coloringpages101.com (EN), malvorlagen-bilder.de, ausmalbilder.info (DE),
+   yodibujo.es (ES), disegnidacolorare.it (IT). Crayola, Mimi Panda i Hugo l'escargot
    blokują roboty w `robots.txt`.
    **PDF-y:** jeśli przy PDF jest obrazek (w linku albo jako główny obrazek strony), aplikacja pokazuje
    i drukuje obrazek, a link do PDF zapisuje obok. PDF bez obrazka bot otwiera, rysuje podgląd

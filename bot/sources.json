@@ -1941,6 +1941,50 @@
    "match": "(^|[^a-z])(lego|ninjago|duplo)([^a-z]|$)",
    "matchCategory": "lego",
    "maxPages": 40
+  },
+  {
+   "name": "Easy Drawing Guides (EN)",
+   "start": [
+    "https://easydrawingguides.com/coloring-pages"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 120,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Coloring Pages 101 (EN)",
+   "start": [
+    "https://www.coloringpages101.com/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 60,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Yo Dibujo (ES)",
+   "start": [
+    "https://www.yodibujo.es/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 60,
+   "defaultCategory": "rozne"
+  },
+  {
+   "name": "Disegni da colorare (IT)",
+   "start": [
+    "https://disegnidacolorare.it/"
+   ],
+   "include": [
+    "/"
+   ],
+   "maxPages": 60,
+   "defaultCategory": "rozne"
   }
  ]
 }
