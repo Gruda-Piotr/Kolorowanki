@@ -459,6 +459,7 @@ async function fromWebsite(site, cats, cfg) {
       const alt = decodeEntities(altRaw || '').trim();
       if (/kategori|categor/i.test(alt)) return null;            // banery kategorii
       const file = fileTitle(full);
+      if (match && !pathMatches && !match.test(`${alt} ${file} ${full}`)) return null;   // wynik wyszukiwania spoza tematu
       if (blocked(`${alt} ${file} ${pageUrl.replace(origin, '')} ${pageTitle}`, cfg)) return null;
       out.push({
         id: `w-${hash(full)}`, cat: pickCat(`${alt} ${file}`),
@@ -469,9 +470,11 @@ async function fromWebsite(site, cats, cfg) {
       });
       return full;
     };
-    const pageMatches = match && matches(new URL(pageUrl));
-    if (match && !pageMatches) continue;                              // strona spoza tematu – bez obrazków
-    const pickCat = (text) => (pageMatches && site.matchCategory) || classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
+    if (match && !matches(new URL(pageUrl))) continue;               // strona spoza tematu – bez obrazków
+    // temat w samym adresie strony (np. /kolorowanki-lego/) – wszystkie obrazki są z tematu;
+    // strona wyszukiwania (?s=lego) – tylko te, których podpis lub plik pasuje
+    const pathMatches = match && match.test(decodeURIComponent(new URL(pageUrl).pathname));
+    const pickCat = (text) => (match && site.matchCategory && (pathMatches || match.test(text)) && site.matchCategory) || classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
 
     // obrazki
     for (const m of html.matchAll(/<img\s[^>]*>/gi)) {

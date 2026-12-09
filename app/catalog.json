@@ -1,7 +1,7 @@
 {
  "version": 2,
  "generated": "2026-12-09T18:28:19.928Z",
- "count": 3283,
+ "count": 3256,
  "categories": [
   {
    "id": "lego",
@@ -72,15 +72,6 @@
      "source": "Lego – e-kolorowanki"
     },
     {
-     "id": "w-dbaf045f72e9",
-     "title": "Malvorlagen Prinzessin",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-prinzessin.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-prinzessin.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "p-68ea5f7a3b63",
      "title": "Lego Gingerbread House to Color",
      "thumb": "previews/p-68ea5f7a3b63.webp",
@@ -90,15 +81,6 @@
      "page": "https://makenstitch.com/coloring-pages/holidays/christmas/gingerbread-houses/",
      "license": "© makenstitch.com – do użytku domowego",
      "source": "Make N Stitch"
-    },
-    {
-     "id": "w-cc7db567e49f",
-     "title": "Malvorlagen Feen",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-fee.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-fee.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-edb48d3921c7",
@@ -148,15 +130,6 @@
      "pdf": "https://kolorowanka.fun/do-druku/107/chlopiec-wycina-wesolego-nietoperza-halloween-107338.pdf?v=138142"
     },
     {
-     "id": "w-40ddf3ec5441",
-     "title": "Ausmalbilder Pferde",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-pferde.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-pferde.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-800ac10194aa",
      "title": "Lego Batman . Malowanka Lego Batman.",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2022/01/Lego-Batman-Kolorowanka.jpg",
@@ -173,15 +146,6 @@
      "page": "https://www.swiatkolorowanek.pl/kolorowanki-dla-dzieci/kolorowanki-star-wars/",
      "license": "© swiatkolorowanek.pl – do użytku domowego",
      "source": "Świat Kolorowanek – Star Wars"
-    },
-    {
-     "id": "w-dae592725aea",
-     "title": "Podwodny świat",
-     "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/08/Podwodny-swiat-kolorowanki.jpg",
-     "full": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/08/Podwodny-swiat-kolorowanki.jpg",
-     "page": "https://www.swiatkolorowanek.pl/?s=lego",
-     "license": "© swiatkolorowanek.pl – do użytku domowego",
-     "source": "Lego – Świat Kolorowanek"
     },
     {
      "id": "w-268aa970b89b",
@@ -201,15 +165,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/107/dziewczynka-w-kostiumie-malego-nietoperza-107298.pdf?v=138122"
-    },
-    {
-     "id": "w-c71fc14383cb",
-     "title": "Malvorlagen Tiere",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-tiere.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-tiere.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-1c123315fcc4",
@@ -258,15 +213,6 @@
      "source": "Lego – Best Coloring Pages For Kids (EN)"
     },
     {
-     "id": "w-3b3fc1dca389",
-     "title": "Ausmalbild Einhorn",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbild-einhorn.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbild-einhorn.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-5d34571822f4",
      "title": "Lego Batman. z lego.",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2022/01/Kolorowanki-Lego-Joker-Batman.jpg",
@@ -302,15 +248,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/50/jednorozec-miedzy-wiezami-malego-zamku-50863.pdf?v=135756"
-    },
-    {
-     "id": "w-1d8e718787ec",
-     "title": "Ausmalbilder Piraten",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-piraten.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-piraten.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-bda91a24be33",
@@ -350,24 +287,6 @@
      "source": "Lego – Best Coloring Pages For Kids (EN)"
     },
     {
-     "id": "w-6ca6b6946b3f",
-     "title": "Ausmalbilder Dinosaurier",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbild-dinosaurier.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbild-dinosaurier.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
-     "id": "w-ebea698380cf",
-     "title": "Lew Alex Madagaskar",
-     "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/04/Lew-Alex-kolorowanka-Madagaskar.jpg",
-     "full": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/04/Lew-Alex-kolorowanka-Madagaskar.jpg",
-     "page": "https://www.swiatkolorowanek.pl/?s=lego",
-     "license": "© swiatkolorowanek.pl – do użytku domowego",
-     "source": "Lego – Świat Kolorowanek"
-    },
-    {
      "id": "w-5fe1f7c63390",
      "title": "Policjant i rabuś z LEGO",
      "thumb": "https://www.e-kolorowanki.eu/wp-content/uploads/2025/03/policyjne-lego-policjant-rabus-kolorowanka.webp",
@@ -385,33 +304,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/45/swinka-peppa-obok-malego-kwiatka-45925.pdf?v=134817"
-    },
-    {
-     "id": "w-ae9e47102585",
-     "title": "Salamander",
-     "thumb": "https://www.bestcoloringpagesforkids.com/wp-content/uploads/2025/09/Salamander-Printable-Coloring-Pages.png",
-     "full": "https://www.bestcoloringpagesforkids.com/wp-content/uploads/2025/09/Salamander-Printable-Coloring-Pages.png",
-     "page": "https://www.bestcoloringpagesforkids.com/?s=lego",
-     "license": "© bestcoloringpagesforkids.com – do użytku domowego",
-     "source": "Lego – Best Coloring Pages For Kids (EN)"
-    },
-    {
-     "id": "w-76b4ef0b1b40",
-     "title": "Ausmalbilder weltall",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbild-weltall.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbild-weltall.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
-     "id": "w-30aa49d2118e",
-     "title": "Taniec",
-     "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/04/Kolorowanki-taniec.jpg",
-     "full": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/04/Kolorowanki-taniec.jpg",
-     "page": "https://www.swiatkolorowanek.pl/?s=lego",
-     "license": "© swiatkolorowanek.pl – do użytku domowego",
-     "source": "Lego – Świat Kolorowanek"
     },
     {
      "id": "w-8e4d14e00c2f",
@@ -433,15 +325,6 @@
      "pdf": "https://kolorowanka.fun/do-druku/40/usmiechniety-robot-obserwuje-malego-owada-40825.pdf?v=133903"
     },
     {
-     "id": "w-ccd59b202da8",
-     "title": "Malvorlagen Autos",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-auto.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-auto.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-abc6e51432f5",
      "title": "Malowanka z postaciami Lego Ninjago. Lego Ninjago",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2021/12/Lego-Ninjago-postacie-2.jpg",
@@ -449,15 +332,6 @@
      "page": "https://www.swiatkolorowanek.pl/kolorowanki-dla-dzieci/kolorowanki-dla-chlopcow/",
      "license": "© swiatkolorowanek.pl – do użytku domowego",
      "source": "Świat Kolorowanek"
-    },
-    {
-     "id": "w-3f8f7be0f632",
-     "title": "Mowgli",
-     "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/03/Mowgli-kolorowanka-do-druku.jpg",
-     "full": "https://www.swiatkolorowanek.pl/wp-content/uploads/2026/03/Mowgli-kolorowanka-do-druku.jpg",
-     "page": "https://www.swiatkolorowanek.pl/?s=lego",
-     "license": "© swiatkolorowanek.pl – do użytku domowego",
-     "source": "Lego – Świat Kolorowanek"
     },
     {
      "id": "w-c0acaed5822f",
@@ -477,15 +351,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/42/stitch-tuli-malego-przyjaciela-wsrod-lisci-42956.pdf?v=134252"
-    },
-    {
-     "id": "w-ac647ceae1b9",
-     "title": "Malvorlage Schiff",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-schiff.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-schiff.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-7672415dc9d5",
@@ -514,15 +379,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/39/slodki-lisek-spiacy-w-legowisku-39891.pdf?v=133826"
-    },
-    {
-     "id": "w-931dd6eb4980",
-     "title": "Malvorlage Flugzeug",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-flugzeug.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-flugzeug.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-bca3d9db3760",
@@ -562,15 +418,6 @@
      "pdf": "https://kolorowanka.fun/do-druku/35/stitch-lepi-malego-balwana-35635.pdf?v=133239"
     },
     {
-     "id": "w-c77368218a32",
-     "title": "Malvorlage Eisenbahn",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-eisenbahn.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-eisenbahn.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-dcc53f0a527b",
      "title": "Lego City Samochód Policyjny",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2022/03/Kolorowanki-Lego-City-Samochod-Policyjny.jpg",
@@ -599,15 +446,6 @@
      "pdf": "https://kolorowanka.fun/do-druku/38/helikopter-ratunkowy-transportuje-malego-kotka-38673.pdf?v=133685"
     },
     {
-     "id": "w-7080b80df726",
-     "title": "Ausmalbilder für Kleinkinder",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-kleinkinder.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-kleinkinder.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-f9b198c41da7",
      "title": "Filius Flitwick Harry Potter LEGO",
      "thumb": "https://www.e-kolorowanki.eu/wp-content/uploads/2025/01/harry-potter-lego-Filius-Flitwick-kolorowanka.webp",
@@ -625,15 +463,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/35/stitch-odpoczywa-w-legowisku-35617.pdf?v=133233"
-    },
-    {
-     "id": "w-f7f384c402bb",
-     "title": "Malvorlagen ab 10 Jahren",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlagen-ab-10-jahren.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlagen-ab-10-jahren.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-ea93792680ed",
@@ -664,15 +493,6 @@
      "pdf": "https://kolorowanka.fun/do-druku/34/troskliwy-lekarz-bada-malego-pieska-34104.pdf?v=132966"
     },
     {
-     "id": "w-7ae6e5604d32",
-     "title": "Ausmalbilder Erwachsene",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-erwachsene.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/ausmalbilder-erwachsene.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-d2d16d2790ad",
      "title": "Malowanki Lego City",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2022/03/Malowanki-Lego-City.jpg",
@@ -699,15 +519,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/37/szklo-do-zielonego-pamietaj-kolego-37185.pdf?v=141625"
-    },
-    {
-     "id": "w-2d1ae7700200",
-     "title": "Malvorlagen Länder und Städte",
-     "thumb": "https://www.malvorlagen-bilder.de/imgs/malvorlage-land-stadt.jpg",
-     "full": "https://www.malvorlagen-bilder.de/imgs/malvorlage-land-stadt.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
     },
     {
      "id": "w-c56bd40d4272",
@@ -813,15 +624,6 @@
      "pdf": "https://kolorowanka.fun/do-druku/23/strazak-uczy-malego-bohatera-23999.pdf?v=132475"
     },
     {
-     "id": "w-42a99811562e",
-     "title": "Ausmalbild Auto für Kinder",
-     "thumb": "https://www.malvorlagen-bilder.de/images/ausmalbild-auto.jpg",
-     "full": "https://www.malvorlagen-bilder.de/images/ausmalbild-auto.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)"
-    },
-    {
      "id": "w-354e1d06109c",
      "title": "Lego City Pościg za złodziejem",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2022/03/Kolorowanki-Lego-City-Poscig-za-zlodziejem.jpg",
@@ -848,16 +650,6 @@
      "license": "© kolorowanka.fun – do użytku domowego",
      "source": "Lego – Kolorowanka.fun",
      "pdf": "https://kolorowanka.fun/do-druku/23/strach-na-wroble-zyczy-wesolego-halloween-23566.pdf?v=132425"
-    },
-    {
-     "id": "w-b44ef676687e",
-     "title": "Hase Hoppel - Malvorlage",
-     "thumb": "https://www.malvorlagen-bilder.de/malvorlage/startseite/hase-hoppel_malvorlagen-bilder.jpg",
-     "full": "https://www.malvorlagen-bilder.de/malvorlage/startseite/hase-hoppel_malvorlagen-bilder.jpg",
-     "page": "https://www.malvorlagen-bilder.de/?s=lego",
-     "license": "© malvorlagen-bilder.de – do użytku domowego",
-     "source": "Lego – Malvorlagen-Bilder (DE)",
-     "pdf": "https://www.malvorlagen-bilder.de/malvorlage/startseite/hase-hoppel_malvorlagen-bilder-de.pdf"
     },
     {
      "id": "w-7b8d6f1bc798",
@@ -963,15 +755,6 @@
      "source": "Lego – e-kolorowanki"
     },
     {
-     "id": "w-e4d83d89179c",
-     "title": "Kleiner Hai mit breitem Lächeln - Ausmalbild zum A",
-     "thumb": "https://kolorowanka.fun/wp-content/uploads/2026/06/maly-rekin-z-szerokim-usmiechem-200x300.webp",
-     "full": "https://kolorowanka.fun/wp-content/uploads/2026/06/maly-rekin-z-szerokim-usmiechem.webp",
-     "page": "https://kolorowanka.fun/de/?s=lego",
-     "license": "© kolorowanka.fun – do użytku domowego",
-     "source": "Lego – Kolorowanka.fun"
-    },
-    {
      "id": "w-3957a264d3da",
      "title": "Lego City Motocyklista",
      "thumb": "https://www.swiatkolorowanek.pl/wp-content/uploads/2022/03/Kolorowanki-Lego-City-Motocyklista.jpg",
@@ -990,15 +773,6 @@
      "source": "Lego – e-kolorowanki"
     },
     {
-     "id": "w-f8bc3a038035",
-     "title": "Kleiner Storch im großen Bündel - Ausmalbild zum A",
-     "thumb": "https://kolorowanka.fun/wp-content/uploads/2026/05/maly-bocian-w-duzym-tobolku-200x300.webp",
-     "full": "https://kolorowanka.fun/wp-content/uploads/2026/05/maly-bocian-w-duzym-tobolku.webp",
-     "page": "https://kolorowanka.fun/de/?s=lego",
-     "license": "© kolorowanka.fun – do użytku domowego",
-     "source": "Lego – Kolorowanka.fun"
-    },
-    {
      "id": "w-3e930b2298e0",
      "title": "Czarna Wdowa LEGO",
      "thumb": "https://www.e-kolorowanki.eu/wp-content/uploads/2022/06/avengers-malowanki-lego-czarna-wdowa.jpg",
@@ -1006,15 +780,6 @@
      "page": "https://www.e-kolorowanki.eu/?s=lego",
      "license": "© e-kolorowanki.eu – do użytku domowego",
      "source": "Lego – e-kolorowanki"
-    },
-    {
-     "id": "w-0904a0583105",
-     "title": "Fröhlicher Vogel auf einem Ast - Ausmalbild zum Au",
-     "thumb": "https://kolorowanka.fun/wp-content/uploads/2026/02/radosny-ptaszek-na-galezi-z-owocami-200x300.webp",
-     "full": "https://kolorowanka.fun/wp-content/uploads/2026/02/radosny-ptaszek-na-galezi-z-owocami.webp",
-     "page": "https://kolorowanka.fun/de/?s=lego",
-     "license": "© kolorowanka.fun – do użytku domowego",
-     "source": "Lego – Kolorowanka.fun"
     },
     {
      "id": "w-df9592201d96",
@@ -1051,15 +816,6 @@
      "page": "https://www.swiatkolorowanek.pl/kolorowanki-dla-dzieci/kolorowanki-lego-city/",
      "license": "© swiatkolorowanek.pl – do użytku domowego",
      "source": "Lego – Świat Kolorowanek"
-    },
-    {
-     "id": "w-72e63753cc9a",
-     "title": "E stopka napis",
-     "thumb": "https://www.e-kolorowanki.eu/wp-content/uploads/2026/09/e-kolorowanki-stopka-napis-600.png",
-     "full": "https://www.e-kolorowanki.eu/wp-content/uploads/2026/09/e-kolorowanki-stopka-napis-600.png",
-     "page": "https://www.e-kolorowanki.eu/?s=lego",
-     "license": "© e-kolorowanki.eu – do użytku domowego",
-     "source": "Lego – e-kolorowanki"
     },
     {
      "id": "w-8727050a3c3e",
