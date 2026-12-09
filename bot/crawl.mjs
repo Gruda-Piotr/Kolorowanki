@@ -462,7 +462,7 @@ async function fromWebsite(site, cats, cfg) {
       if (match && !pathMatches && !match.test(`${alt} ${file} ${full}`)) return null;   // wynik wyszukiwania spoza tematu
       if (blocked(`${alt} ${file} ${pageUrl.replace(origin, '')} ${pageTitle}`, cfg)) return null;
       out.push({
-        id: `w-${hash(full)}`, cat: pickCat(`${alt} ${file}`),
+        id: `w-${hash(full)}`, cat: pickCat(`${alt} ${file} ${full}`),
         title: niceTitle(alt || file),
         thumb: abs, full, checkUrl: abs, referer: pageUrl, page: pageUrl,
         license: `© ${new URL(pageUrl).hostname.replace(/^www\./, '')} – do użytku domowego`,
@@ -473,8 +473,10 @@ async function fromWebsite(site, cats, cfg) {
     if (match && !matches(new URL(pageUrl))) continue;               // strona spoza tematu – bez obrazków
     // temat w samym adresie strony (np. /kolorowanki-lego/) – wszystkie obrazki są z tematu;
     // strona wyszukiwania (?s=lego) – tylko te, których podpis lub plik pasuje
-    const pathMatches = match && match.test(decodeURIComponent(new URL(pageUrl).pathname));
-    const pickCat = (text) => (match && site.matchCategory && (pathMatches || match.test(text)) && site.matchCategory) || classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
+    const pathMatches = match && match.test(decodeURIComponent(new URL(pageUrl).pathname));   // np. /kolorowanki-lego/
+    // do kategorii tematu tylko obrazki, które same mają temat w podpisie lub nazwie pliku –
+    // strony pokazują obok „podobne kolorowanki” (np. zwykły wóz strażacki przy Lego City)
+    const pickCat = (text) => (match && site.matchCategory && match.test(text) && site.matchCategory) || classify(text, cats) || classify(`${pageUrl.replace(origin, '')} ${pageTitle}`, cats) || site.defaultCategory || 'rozne';
 
     // obrazki
     for (const m of html.matchAll(/<img\s[^>]*>/gi)) {
