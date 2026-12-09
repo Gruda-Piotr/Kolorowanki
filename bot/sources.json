@@ -1,8 +1,8 @@
 {
  "_info": "Konfiguracja bota. Kategorie widoczne w aplikacji i źródła kolorowanek. Szczegóły w README.md.",
  "perQueryLimit": 30,
- "maxPerCategory": 150,
- "maxCandidatesPerCategory": 220,
+ "maxPerCategory": 250,
+ "maxCandidatesPerCategory": 500,
  "allowedLicenses": [
   "public domain",
   "pd",
