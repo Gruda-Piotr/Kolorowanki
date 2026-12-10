@@ -180,7 +180,9 @@
     view.replaceChildren(
       el('header', { class: 'hello' },
         el('div', { class: 'hello-text' }, el('small', {}, hi), el('h1', {}, 'Co dziś pokolorujesz?')),
-        el('div', { class: 'avatar', 'aria-hidden': 'true' }, '🖍️')),
+        canInstall()
+          ? el('button', { class: 'install-btn', onclick: installApp }, icon('download'), el('span', {}, 'Zainstaluj'))
+          : el('div', { class: 'avatar', 'aria-hidden': 'true' }, '🖍️')),
       el('label', { class: 'search' }, icon('search'), input),
       results,
     );
@@ -367,6 +369,61 @@
   $('#btn-open').addEventListener('click', openImage);
   preview.addEventListener('close', () => { current = null; randomMode = false; if (location.hash === '#/ulubione') route(); });
   window.addEventListener('hashchange', route);
+
+  // ---------- Instalacja na ekranie głównym ----------
+  // Chrome / Edge / Android: systemowe okno instalacji (beforeinstallprompt).
+  // Safari (iPhone, iPad, Mac) i inne: krótka instrukcja krok po kroku.
+  let installEvent = null;
+  const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const IS_IOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  function canInstall() { return !isInstalled(); }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();                 // pokażemy własny przycisk
+    installEvent = e;
+  });
+  window.addEventListener('appinstalled', () => {
+    installEvent = null;
+    toast('🎉 Gotowe! Kolorowanki są na ekranie');
+    if (!location.hash || location.hash === '#/') route();
+  });
+
+  function installSteps() {
+    const share = el('b', { class: 'kbd' }, icon('share'));
+    const add = el('b', { class: 'kbd' }, icon('addhome'));
+    if (IS_IOS && /FBAN|FBAV|Instagram|Line\/|GSA\//.test(ua)) {
+      return [['🧭', 'Otwórz tę stronę w Safari (menu ⋯ → „Otwórz w Safari”).'], ['👇', 'Potem zrób to, co pokaże przycisk „Zainstaluj”.']];
+    }
+    if (IS_IOS) {
+      return [
+        [share, 'Stuknij „Udostępnij” – kwadracik ze strzałką na pasku przeglądarki (w nowym Safari czasem pod przyciskiem ⋯).'],
+        [add, 'Przewiń w dół i wybierz „Do ekranu początkowego”.'],
+        ['✅', 'Stuknij „Dodaj” w prawym górnym rogu.'],
+      ];
+    }
+    if (IS_WEBKIT) {   // Safari na Macu
+      return [['🍎', 'W menu „Plik” wybierz „Dodaj do Docka…”.'], ['✅', 'Kliknij „Dodaj”.']];
+    }
+    if (/Android/.test(ua)) {
+      return [['⋮', 'Stuknij menu ⋮ w prawym górnym rogu przeglądarki.'], [add, 'Wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.']];
+    }
+    return [['⋮', 'Otwórz menu przeglądarki (⋮ albo ⋯).'], [add, 'Wybierz „Zainstaluj Kolorowanki” / „Zainstaluj aplikację”. W Firefoksie na komputerze tej opcji nie ma – użyj Chrome lub Edge.']];
+  }
+
+  async function installApp() {
+    if (installEvent) {
+      installEvent.prompt();
+      const { outcome } = await installEvent.userChoice.catch(() => ({}));
+      installEvent = null;
+      if (outcome === 'accepted') toast('🎉 Instaluję…');
+      return;
+    }
+    $('#install-steps').replaceChildren(...installSteps().map(([ic, text]) =>
+      el('li', {}, el('span', { class: 'step-ic' }, ic), el('span', {}, text))));
+    $('#install-help').showModal();
+  }
+  $('#install-close').addEventListener('click', () => $('#install-help').close());
+  $('#install-ok').addEventListener('click', () => $('#install-help').close());
 
   // ---------- Bez powiększania ----------
   // Safari na iPhonie ignoruje „user-scalable=no”, więc blokujemy gesty szczypania i podwójne stuknięcie.
